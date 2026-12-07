@@ -39,7 +39,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
 
   if (name === 'all-orders') {
     const r = await db.prepare(
-      'SELECT o.id, COALESCE(g.name, u.name) AS customer, COALESCE(g.email, u.email) AS email, g.phone AS phone, ' +
+      'SELECT o.id, COALESCE(NULLIF(g.name, \'\'), u.name) AS customer, COALESCE(g.email, u.email) AS email, g.phone AS phone, ' +
       '(g.order_id IS NOT NULL) AS guest, s.name AS service, o.link, o.quantity, o.total, ' +
       'o.status, o.payment_status, o.created_at FROM orders o ' +
       'JOIN users u ON u.id = o.user_id JOIN services s ON s.id = o.service_id ' +

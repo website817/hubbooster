@@ -9,14 +9,14 @@ export async function guestRoutes(request, env, path, method, json) {
 
   if (path === '/api/track') {
     const id = Number(b.id);
-    const email = clean(b.email, 120).toLowerCase();
-    if (!id || !email) return json({ error: 'Enter your order number and email.' }, 400);
+    const phone = clean(b.phone, 25).replace(/[\s+]/g, '');
+    if (!id || !phone) return json({ error: 'Enter your order number and phone number.' }, 400);
     const o = await db.prepare(
       'SELECT o.id, s.name AS service, o.quantity, o.total, o.status, o.payment_status, o.created_at ' +
       'FROM orders o JOIN services s ON s.id = o.service_id JOIN guest_contacts g ON g.order_id = o.id ' +
-      'WHERE o.id = ? AND lower(g.email) = ?'
-    ).bind(id, email).first();
-    if (!o) return json({ error: 'No order found. Check the number and email.' }, 404);
+      "WHERE o.id = ? AND replace(replace(g.phone, ' ', ''), '+', '') = ?"
+    ).bind(id, phone).first();
+    if (!o) return json({ error: 'No order found. Check the order number and phone number.' }, 404);
     return json(o);
   }
 
@@ -26,8 +26,6 @@ export async function guestRoutes(request, env, path, method, json) {
   const serviceId = Number(b.serviceId);
   const quantity = Number(b.quantity);
   const link = clean(b.link, 500);
-  const name = clean(b.name, 80);
-  const email = clean(b.email, 120).toLowerCase();
   const phone = clean(b.phone, 25);
 
   if (!Number.isInteger(serviceId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000000)
@@ -35,8 +33,6 @@ export async function guestRoutes(request, env, path, method, json) {
   let url = null;
   try { url = new URL(link); } catch (e) {}
   if (!url || !/^https?:$/.test(url.protocol)) return json({ error: 'Enter a valid link starting with https://' }, 400);
-  if (name.length < 2) return json({ error: 'Enter your name.' }, 400);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
   if (!/^\+?[0-9 ]{9,15}$/.test(phone)) return json({ error: 'Enter a valid phone number.' }, 400);
 
   const ip = request.headers.get('CF-Connecting-IP') || '';
@@ -60,7 +56,7 @@ export async function guestRoutes(request, env, path, method, json) {
   const orderId = order.meta.last_row_id;
 
   await db.prepare('INSERT INTO guest_contacts(order_id, name, email, phone, ip) VALUES(?,?,?,?,?)')
-    .bind(orderId, name, email, phone, ip).run();
+    .bind(orderId, '', '', phone, ip).run();
 
   return json({ success: true, order_id: orderId, total }, 201);
 }

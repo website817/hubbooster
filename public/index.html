@@ -110,11 +110,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <label>Quantity<input id="oQty" type="number" min="1" step="1" inputmode="numeric" required></label>
         <label>Your total<input id="oTot" value="KES 0" readonly aria-live="polite"></label>
       </div>
-      <div class="two">
-        <label>Your name<input id="oName" autocomplete="name" required></label>
-        <label>Phone number<input id="oPhone" type="tel" autocomplete="tel" placeholder="0712 345 678" required></label>
-      </div>
-      <label>Email<input id="oEmail" type="email" autocomplete="email" required></label>
+      <label>Phone number<input id="oPhone" type="tel" autocomplete="tel" placeholder="0712 345 678" required></label>
       <label class="hp" aria-hidden="true">Website<input id="oWeb" tabindex="-1" autocomplete="off"></label>
       <button class="btn" id="oGo" type="submit">Place order</button>
       <p class="msg" id="oMsg" role="status"></p>
@@ -132,17 +128,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <ol class="steps">
       <li><div><b>Choose a service</b><span>Pick the platform and the amount you want.</span></div></li>
       <li><div><b>Send your link and phone number</b><span>We confirm the order and payment with you directly.</span></div></li>
-      <li><div><b>Follow your order</b><span>Use your order number and email to check progress any time.</span></div></li>
+      <li><div><b>Follow your order</b><span>Use your order number and phone number to check progress any time.</span></div></li>
     </ol>
   </div></section>
 
   <section id="track"><div class="wrap">
     <h2>Track your order</h2>
-    <p class="lead">Enter the order number you received and the email you used.</p>
+    <p class="lead">Enter your order number and the phone number you ordered with.</p>
     <form class="card" id="trackForm">
       <div class="two">
         <label>Order number<input id="tId" type="number" min="1" inputmode="numeric" required></label>
-        <label>Email<input id="tEmail" type="email" autocomplete="email" required></label>
+        <label>Phone number<input id="tPhone" type="tel" autocomplete="tel" required></label>
       </div>
       <button class="btn ghost" type="submit">Check status</button>
       <p class="msg" id="tMsg" role="status"></p>
@@ -203,12 +199,12 @@ $('#orderForm').addEventListener('submit', async e => {
   try {
     const r = await api('/api/guest-order', {
       serviceId: Number($('#oService').value), link: $('#oLink').value.trim(), quantity: Number($('#oQty').value),
-      name: $('#oName').value.trim(), phone: $('#oPhone').value.trim(), email: $('#oEmail').value.trim(), website: $('#oWeb').value
+      phone: $('#oPhone').value.trim(), website: $('#oWeb').value
     });
     $('#doneTitle').textContent = `Order #${r.order_id} received`;
-    $('#doneText').textContent = `Your total is ${kes(r.total)}. We will contact you on ${$('#oPhone').value.trim()} to confirm payment. Keep your order number and email to track it.`;
+    $('#doneText').textContent = `Your total is ${kes(r.total)}. We will contact you on ${$('#oPhone').value.trim()} to confirm payment. Keep your order number to track it.`;
     $('#orderForm').hidden = true; $('#done').hidden = false; $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('#tId').value = r.order_id; $('#tEmail').value = $('#oEmail').value.trim();
+    $('#tId').value = r.order_id; $('#tPhone').value = $('#oPhone').value.trim();
   } catch (err) { say($('#oMsg'), err.message, true); }
   btn.disabled = false;
 });
@@ -218,7 +214,7 @@ $('#again').onclick = () => { $('#orderForm').reset(); total(); $('#done').hidde
 $('#trackForm').addEventListener('submit', async e => {
   e.preventDefault(); say($('#tMsg'), ''); $('#tRes').innerHTML = '';
   try {
-    const o = await api('/api/track', { id: Number($('#tId').value), email: $('#tEmail').value.trim() });
+    const o = await api('/api/track', { id: Number($('#tId').value), phone: $('#tPhone').value.trim() });
     $('#tRes').innerHTML = `<p><b>Order #${esc(o.id)}</b>: ${esc(o.service)}, quantity ${esc(o.quantity)}, ${kes(o.total)}</p>
       <p>Status <span class="tag ${esc(o.status)}">${esc(o.status)}</span> Payment <span class="tag ${esc(o.payment_status)}">${esc(o.payment_status)}</span></p>`;
   } catch (err) { say($('#tMsg'), err.message, true); }

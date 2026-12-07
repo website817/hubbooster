@@ -1,28 +1,42 @@
-name: Deploy Hubbooster
+name: Hubbooster Cloudflare Deployment
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply D1 migrations
-        uses: cloudflare/wrangler-action@v3
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 migrations apply hubbooster-db --remote
+          node-version: 22
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+
+      - name: Verify credentials
+        run: wrangler whoami
+
+      - name: Verify project configuration
+        run: |
+          test -f wrangler.toml
+          test -f worker/index.js
+          test -f database/schema.sql
+          grep -q 'REPLACE_WITH_YOUR_D1_DATABASE_ID' wrangler.toml && exit 1 || true
+
+      - name: Initialize D1 schema
+        run: wrangler d1 execute hubbooster-db --remote --file=database/schema.sql
 
       - name: Deploy Worker
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+        run: wrangler deploy

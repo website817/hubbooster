@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d1c">
+<title>Hubbooster | Grow Your Digital Presence</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#080d1c;color:white}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202943}
+.logo{font-size:25px;font-weight:900;color:#50e3c2}
+nav a{color:white;text-decoration:none;margin-left:20px}
+button{cursor:pointer;border:0;border-radius:9px;padding:13px 22px;font-weight:bold}
+.primary{background:#50e3c2;color:#07111c}
+.hero{text-align:center;padding:100px 20px}
+.hero h1{font-size:clamp(38px,7vw,68px);max-width:850px;margin:auto}
+.hero h1 span{color:#50e3c2}
+.hero p{color:#aab5cb;line-height:1.8;margin:25px auto;max-width:650px}
+.section{padding:65px 7%;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:35px}
+.card{background:#111b31;padding:28px;border:1px solid #263653;border-radius:15px;text-align:left}
+.card h3{margin:15px 0}
+.card p{color:#aab5cb;line-height:1.6}
+.icon{font-size:35px}
+footer{text-align:center;padding:35px;color:#8c9bb5;border-top:1px solid #263653}
+.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#111b31;padding:30px;border-radius:15px;width:100%;max-width:400px}
+input{width:100%;padding:14px;margin:10px 0;background:#080d1c;border:1px solid #34415d;border-radius:8px;color:white}
+.close{float:right;background:#263653;color:white}
+@media(max-width:600px){nav a{margin-left:8px;font-size:13px}.hero{padding:75px 20px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">HUBBOOSTER</div>
+<nav>
+<a href="#services">Services</a>
+<a href="#about">About</a>
+<a href="#" onclick="showModal()">Login</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Grow Your <span>Digital Presence</span> With Hubbooster</h1>
+<p>Your digital growth starts here. Discover social media marketing services, manage your orders and monitor your campaigns from one convenient platform.</p>
+<button class="primary" onclick="showModal()">Get Started →</button>
+</section>
+
+<section class="section" id="services">
+<h2>Our Services</h2>
+<p style="color:#aab5cb;margin-top:12px">Explore our digital marketing solutions.</p>
+<div class="grid">
+<div class="card"><div class="icon">📸</div><h3>Instagram Marketing</h3><p>Campaign management and audience growth solutions.</p></div>
+<div class="card"><div class="icon">▶️</div><h3>YouTube Marketing</h3><p>Video promotion and channel growth strategies.</p></div>
+<div class="card"><div class="icon">🎵</div><h3>TikTok Marketing</h3><p>Content promotion and creator visibility.</p></div>
+<div class="card"><div class="icon">𝕏</div><h3>X Marketing</h3><p>Brand awareness and social media campaigns.</p></div>
+<div class="card"><div class="icon">📘</div><h3>Facebook Marketing</h3><p>Page promotion and audience engagement.</p></div>
+<div class="card"><div class="icon">💼</div><h3>Business Marketing</h3><p>Digital visibility solutions for businesses.</p></div>
+</div>
+</section>
+
+<section class="section" id="about">
+<h2>Why Choose Hubbooster?</h2>
+<div class="grid">
+<div class="card"><h3>⚡ Easy to Use</h3><p>Simple and convenient customer experience.</p></div>
+<div class="card"><h3>🔒 Secure</h3><p>We prioritize customer data protection.</p></div>
+<div class="card"><h3>📊 Order Tracking</h3><p>Monitor your marketing campaigns.</p></div>
+</div>
+</section>
+
+<footer>
+<p>© 2026 Hubbooster. All rights reserved.</p>
+<p style="margin-top:12px">Digital growth starts here.</p>
+</footer>
+
+<div class="modal" id="loginModal">
+<div class="modal-box">
+<button class="close" onclick="hideModal()">Close</button>
+<h2 style="margin:20px 0">Welcome to Hubbooster</h2>
+<p style="color:#aab5cb">Customer account access will be available after backend integration.</p>
+<input type="email" placeholder="Email address" disabled>
+<input type="password" placeholder="Password" disabled>
+<button class="primary" style="width:100%" onclick="hideModal()">Continue</button>
+</div>
+</div>
+
+<script>
+function showModal(){document.getElementById('loginModal').style.display='flex'}
+function hideModal(){document.getElementById('loginModal').style.display='none'}
+</script>
+</body>
+</html>

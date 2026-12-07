@@ -2,92 +2,152 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d1c">
-<title>Hubbooster | Grow Your Digital Presence</title>
+<title>Hubbooster | Digital Marketing</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#080d1c;color:white}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #202943}
-.logo{font-size:25px;font-weight:900;color:#50e3c2}
-nav a{color:white;text-decoration:none;margin-left:20px}
-button{cursor:pointer;border:0;border-radius:9px;padding:13px 22px;font-weight:bold}
-.primary{background:#50e3c2;color:#07111c}
-.hero{text-align:center;padding:100px 20px}
-.hero h1{font-size:clamp(38px,7vw,68px);max-width:850px;margin:auto}
-.hero h1 span{color:#50e3c2}
-.hero p{color:#aab5cb;line-height:1.8;margin:25px auto;max-width:650px}
-.section{padding:65px 7%;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:35px}
-.card{background:#111b31;padding:28px;border:1px solid #263653;border-radius:15px;text-align:left}
-.card h3{margin:15px 0}
-.card p{color:#aab5cb;line-height:1.6}
-.icon{font-size:35px}
-footer{text-align:center;padding:35px;color:#8c9bb5;border-top:1px solid #263653}
-.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
-.modal-box{background:#111b31;padding:30px;border-radius:15px;width:100%;max-width:400px}
-input{width:100%;padding:14px;margin:10px 0;background:#080d1c;border:1px solid #34415d;border-radius:8px;color:white}
-.close{float:right;background:#263653;color:white}
-@media(max-width:600px){nav a{margin-left:8px;font-size:13px}.hero{padding:75px 20px}}
+*{box-sizing:border-box}body{margin:0;background:#080d1c;color:#f5f7ff;font-family:Arial,sans-serif}
+header{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #25304a}
+.logo{font-size:24px;font-weight:900;color:#50e3c2}nav a{color:white;text-decoration:none;margin-left:20px}
+button{border:0;border-radius:9px;padding:13px 18px;background:#50e3c2;color:#07111c;font-weight:bold;cursor:pointer}
+.hero{text-align:center;padding:90px 20px 75px}.hero h1{font-size:clamp(38px,7vw,65px);max-width:850px;margin:0 auto}.hero span{color:#50e3c2}
+.hero p{max-width:650px;margin:22px auto;color:#aab5cb;line-height:1.8}
+section{padding:55px 7%}.center{text-align:center}.muted{color:#aab5cb}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:30px}
+.card,.panel{background:#111b31;border:1px solid #263653;border-radius:14px;padding:22px}
+.card h3{margin:10px 0}.price{color:#50e3c2;font-weight:bold;margin:15px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input,select{width:100%;padding:13px;margin:8px 0;background:#080d1c;border:1px solid #34415d;border-radius:8px;color:white}
+.modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:18px;z-index:5}
+.box{background:#111b31;padding:25px;border-radius:14px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.box h2{margin:10px 0 18px}.close{float:right;background:#34415d;color:white}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}
+#dashboard{display:none}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;margin-top:15px;min-width:600px}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #34415d}
+footer{text-align:center;padding:30px;color:#9eabc1;border-top:1px solid #263653}
+#message{padding:12px;text-align:center;color:#50e3c2}
+@media(max-width:600px){nav a{margin-left:9px;font-size:13px}.hero{padding-top:65px}section{padding:40px 5%}}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">HUBBOOSTER</div>
-<nav>
-<a href="#services">Services</a>
-<a href="#about">About</a>
-<a href="#" onclick="showModal()">Login</a>
-</nav>
+<nav><a href="#services">Services</a><a href="#about">About</a><a href="#" onclick="openAuth('login');return false">Account</a></nav>
 </header>
 
-<section class="hero">
-<h1>Grow Your <span>Digital Presence</span> With Hubbooster</h1>
-<p>Your digital growth starts here. Discover social media marketing services, manage your orders and monitor your campaigns from one convenient platform.</p>
-<button class="primary" onclick="showModal()">Get Started →</button>
+<div class="hero">
+<h1>Grow Your <span>Digital Presence</span></h1>
+<p>Discover digital marketing solutions, place orders and manage your campaigns from one simple platform.</p>
+<div class="actions">
+<button onclick="openAuth('register')">Create Account</button>
+<button onclick="document.getElementById('services').scrollIntoView()">Explore Services</button>
+</div>
+</div>
+
+<section id="services">
+<div class="center"><h2>Explore Our Services</h2><p class="muted">Transparent service listings and pricing.</p></div>
+<div class="grid" id="serviceGrid"><p class="muted">Loading services...</p></div>
 </section>
 
-<section class="section" id="services">
-<h2>Our Services</h2>
-<p style="color:#aab5cb;margin-top:12px">Explore our digital marketing solutions.</p>
+<section id="dashboard">
+<div class="center"><h2>Your Dashboard</h2><p class="muted" id="welcome"></p></div>
 <div class="grid">
-<div class="card"><div class="icon">📸</div><h3>Instagram Marketing</h3><p>Campaign management and audience growth solutions.</p></div>
-<div class="card"><div class="icon">▶️</div><h3>YouTube Marketing</h3><p>Video promotion and channel growth strategies.</p></div>
-<div class="card"><div class="icon">🎵</div><h3>TikTok Marketing</h3><p>Content promotion and creator visibility.</p></div>
-<div class="card"><div class="icon">𝕏</div><h3>X Marketing</h3><p>Brand awareness and social media campaigns.</p></div>
-<div class="card"><div class="icon">📘</div><h3>Facebook Marketing</h3><p>Page promotion and audience engagement.</p></div>
-<div class="card"><div class="icon">💼</div><h3>Business Marketing</h3><p>Digital visibility solutions for businesses.</p></div>
+<div class="panel"><h3>Place an Order</h3>
+<form id="orderForm">
+<label>Choose service</label><select id="serviceSelect" required></select>
+<label>Public content or profile URL</label><input id="link" type="url" placeholder="https://..." required>
+<label>Quantity</label><input id="quantity" type="number" min="1" max="100000" value="100" required>
+<p class="muted">Final amount is calculated from the selected service rate.</p>
+<button type="submit">Submit Order</button>
+</form></div>
+<div class="panel"><h3>Account</h3><p id="accountEmail" class="muted"></p><button onclick="loadOrders()">Refresh Orders</button> <button onclick="logout()">Log Out</button></div>
 </div>
+<div class="panel" style="margin-top:20px"><h3>Your Orders</h3><div class="tablewrap"><table><thead><tr><th>Order</th><th>Service</th><th>Quantity</th><th>Total (KES)</th><th>Status</th><th>Payment</th></tr></thead><tbody id="ordersBody"></tbody></table></div></div>
 </section>
 
-<section class="section" id="about">
-<h2>Why Choose Hubbooster?</h2>
-<div class="grid">
-<div class="card"><h3>⚡ Easy to Use</h3><p>Simple and convenient customer experience.</p></div>
-<div class="card"><h3>🔒 Secure</h3><p>We prioritize customer data protection.</p></div>
-<div class="card"><h3>📊 Order Tracking</h3><p>Monitor your marketing campaigns.</p></div>
-</div>
+<section id="admin" style="display:none">
+<div class="center"><h2>Admin Dashboard</h2><p class="muted">Order management</p></div>
+<div class="panel"><button onclick="loadAdmin()">Refresh Orders</button><div class="tablewrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Amount</th><th>Status</th><th>Update</th></tr></thead><tbody id="adminBody"></tbody></table></div></div>
 </section>
 
-<footer>
-<p>© 2026 Hubbooster. All rights reserved.</p>
-<p style="margin-top:12px">Digital growth starts here.</p>
-</footer>
+<section id="about" class="center"><h2>Why Hubbooster?</h2><div class="grid">
+<div class="card"><h3>Simple Platform</h3><p class="muted">Manage your requests in one place.</p></div>
+<div class="card"><h3>Order Tracking</h3><p class="muted">View order status from your account.</p></div>
+<div class="card"><h3>Customer Support</h3><p class="muted">Contact our team for assistance.</p></div>
+</div></section>
 
-<div class="modal" id="loginModal">
-<div class="modal-box">
-<button class="close" onclick="hideModal()">Close</button>
-<h2 style="margin:20px 0">Welcome to Hubbooster</h2>
-<p style="color:#aab5cb">Customer account access will be available after backend integration.</p>
-<input type="email" placeholder="Email address" disabled>
-<input type="password" placeholder="Password" disabled>
-<button class="primary" style="width:100%" onclick="hideModal()">Continue</button>
-</div>
-</div>
+<div id="authModal" class="modal"><div class="box">
+<button class="close" onclick="closeAuth()">Close</button>
+<h2 id="authTitle">Welcome</h2>
+<div class="tabs"><button onclick="setMode('login')">Login</button><button onclick="setMode('register')">Register</button></div>
+<form id="authForm">
+<input id="name" placeholder="Full name" autocomplete="name">
+<input id="email" type="email" placeholder="Email address" autocomplete="email" required>
+<input id="password" type="password" placeholder="Password (minimum 10 characters)" autocomplete="current-password" required>
+<button id="authSubmit" type="submit" style="width:100%">Continue</button>
+</form>
+<p id="authMessage" class="muted"></p>
+</div></div>
+<div id="message"></div>
+<footer>© 2026 Hubbooster. Digital growth starts here.</footer>
 
 <script>
-function showModal(){document.getElementById('loginModal').style.display='flex'}
-function hideModal(){document.getElementById('loginModal').style.display='none'}
+let mode='login',user=null,services=[];
+const $=id=>document.getElementById(id);
+async function api(path,options={}) {
+ const response=await fetch('/api'+path,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||'Request failed');
+ return data;
+}
+function notify(text){$('message').textContent=text;setTimeout(()=>$('message').textContent='',5000)}
+function openAuth(m){setMode(m);$('authModal').style.display='flex'}
+function closeAuth(){$('authModal').style.display='none'}
+function setMode(m){mode=m;$('authTitle').textContent=m==='login'?'Welcome Back':'Create Your Account';$('name').style.display=m==='register'?'block':'none';$('authSubmit').textContent=m==='login'?'Login':'Create Account';$('authMessage').textContent=''}
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const body={email:$('email').value,password:$('password').value,name:$('name').value};
+  await api('/'+mode,{method:'POST',body:JSON.stringify(body)});
+  closeAuth();await checkUser();notify('Welcome to Hubbooster!');
+ }catch(err){$('authMessage').textContent=err.message}
+};
+async function loadServices(){
+ try{
+  services=await api('/services');
+  $('serviceGrid').innerHTML=services.map(s=>`<div class="card"><h3>${escapeHtml(s.name)}</h3><p class="muted">${escapeHtml(s.description||'Digital marketing service')}</p><p class="price">KES ${Number(s.price).toFixed(2)} per 1,000</p><button onclick="startOrder(${s.id})">Order Service</button></div>`).join('');
+  $('serviceSelect').innerHTML=services.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} — KES ${Number(s.price).toFixed(2)}/1000</option>`).join('');
+ }catch(e){$('serviceGrid').textContent='Unable to load services. Please try again later.'}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function startOrder(id){if(!user){openAuth('login');return}$('serviceSelect').value=id;$('dashboard').scrollIntoView({behavior:'smooth'})}
+async function checkUser(){
+ try{const result=await api('/me');user=result.user;
+  if(user){$('dashboard').style.display='block';$('welcome').textContent='Welcome, '+user.name;$('accountEmail').textContent=user.email;await loadOrders();if(user.role==='admin'){$('admin').style.display='block';await loadAdmin()}}
+  else{$('dashboard').style.display='none';$('admin').style.display='none'}
+ }catch(e){user=null}
+}
+$('orderForm').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const result=await api('/orders',{method:'POST',body:JSON.stringify({service_id:$('serviceSelect').value,link:$('link').value,quantity:$('quantity').value})});
+  notify('Order #'+result.order_id+' created. Payment is not yet collected.');await loadOrders();
+ }catch(e){notify(e.message)}
+};
+async function loadOrders(){
+ try{const orders=await api('/orders');$('ordersBody').innerHTML=orders.map(o=>`<tr><td>#${o.id}</td><td>${escapeHtml(o.service_name)}</td><td>${o.quantity}</td><td>${Number(o.total).toFixed(2)}</td><td>${escapeHtml(o.status)}</td><td>${escapeHtml(o.payment_status)}</td></tr>`).join('')||'<tr><td colspan="6">No orders yet.</td></tr>'}
+ catch(e){notify(e.message)}
+}
+async function loadAdmin(){
+ try{const orders=await api('/admin/orders');$('adminBody').innerHTML=orders.map(o=>`<tr><td>#${o.id}</td><td>${escapeHtml(o.name)}<br>${escapeHtml(o.email)}</td><td>${escapeHtml(o.service_name)}</td><td>${Number(o.total).toFixed(2)}</td><td>${escapeHtml(o.status)}</td><td><select id="status-${o.id}"><option>pending</option><option>processing</option><option>completed</option><option>cancelled</option><option>failed</option></select><button onclick="updateOrder(${o.id})">Save</button></td></tr>`).join('')}
+ catch(e){notify(e.message)}
+}
+async function updateOrder(id){
+ try{await api('/admin/orders/update',{method:'POST',body:JSON.stringify({order_id:id,status:$('status-'+id).value})});notify('Order updated');loadAdmin()}
+ catch(e){notify(e.message)}
+}
+async function logout(){await api('/logout',{method:'POST'});user=null;await checkUser();notify('Logged out')}
+loadServices();checkUser();
 </script>
 </body>
 </html>

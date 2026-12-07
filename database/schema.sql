@@ -44,3 +44,14 @@ INSERT OR IGNORE INTO services(id,name,platform,description,price) VALUES
 (3,'TikTok Promotion','TikTok','TikTok content marketing.',100),
 (4,'Facebook Promotion','Facebook','Facebook page and content promotion.',100),
 (5,'X Promotion','X','X brand awareness campaigns.',100);
+
+INSERT OR IGNORE INTO services(id,name,platform,description,price) VALUES
+(6,'LinkedIn Page Promotion','LinkedIn','Professional content promotion for business pages.',150),
+(7,'Instagram Reels Promotion','Instagram','Short-form video promotion to relevant audiences.',120),
+(8,'YouTube Channel Optimization','YouTube','Titles, thumbnails and SEO guidance for your channel.',200),
+(9,'TikTok Ad Campaign Setup','TikTok','Campaign setup and targeting for your TikTok ads.',150),
+(10,'Facebook Ads Management','Facebook','Ad campaign setup and monitoring.',200),
+(11,'WhatsApp Business Promotion','WhatsApp','Business profile and broadcast campaign support.',100),
+(12,'Google Business Profile Setup','Google','Profile setup and local search optimization.',150),
+(13,'Content Calendar Planning','All','Monthly post planning for your brand.',250),
+(14,'Social Media Analytics Report','All','Monthly performance report with recommendations.',300);

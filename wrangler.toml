@@ -7,3 +7,7 @@ binding = "DB"
 database_name = "hubbooster-db"
 database_id = "f0914007-b3b6-4fdf-b6cf-06e32cab4d89"
 migrations_dir = "database/migrations"
+
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]

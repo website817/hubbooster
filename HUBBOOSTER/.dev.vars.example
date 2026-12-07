@@ -1,8 +1,0 @@
-# Copy to .dev.vars for local development. Never commit real credentials.
-APP_ORIGIN=http://localhost:8787
-ADMIN_SETUP_KEY=replace-with-a-long-random-one-time-secret
-PESAPAL_ENV=sandbox
-PESAPAL_CONSUMER_KEY=
-PESAPAL_CONSUMER_SECRET=
-PESAPAL_IPN_ID=
-PESAPAL_CALLBACK_URL=https://your-domain.example/api/pesapal/callback

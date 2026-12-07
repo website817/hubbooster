@@ -1,0 +1,83 @@
+// Admin API routes for Hubbooster. Every route requires a logged-in admin.
+const ROUTES = ['stats', 'customers', 'services', 'service-save', 'all-orders', 'order-status'];
+const ORDER_STATUS = ['pending', 'processing', 'completed', 'cancelled'];
+const PAY_STATUS = ['unpaid', 'paid', 'refunded'];
+
+export async function adminRoutes(request, env, user, path, method, json) {
+  const name = path.replace('/api/admin/', '');
+  if (!path.startsWith('/api/admin/') || !ROUTES.includes(name)) return null;
+
+  if (!user) return json({ error: 'Please log in first.' }, 401);
+  if (user.role !== 'admin') return json({ error: 'Admin access only.' }, 403);
+
+  const isPost = name === 'service-save' || name === 'order-status';
+  if (isPost !== (method === 'POST')) return json({ error: 'Method not allowed.' }, 405);
+
+  const db = env.DB;
+
+  if (name === 'stats') {
+    const users = await db.prepare('SELECT COUNT(*) AS c FROM users').first();
+    const o = await db.prepare(
+      "SELECT COUNT(*) AS c, SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END) AS revenue, " +
+      "SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM orders"
+    ).first();
+    return json({ users: users.c, orders: o.c, revenue: o.revenue || 0, pending: o.pending || 0 });
+  }
+
+  if (name === 'customers') {
+    const r = await db.prepare(
+      'SELECT u.id, u.name, u.email, u.role, u.created_at, COUNT(o.id) AS orders ' +
+      'FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id ORDER BY u.id DESC LIMIT 200'
+    ).all();
+    return json({ customers: r.results });
+  }
+
+  if (name === 'services') {
+    const r = await db.prepare('SELECT * FROM services ORDER BY id').all();
+    return json({ services: r.results });
+  }
+
+  if (name === 'all-orders') {
+    const r = await db.prepare(
+      'SELECT o.id, u.name AS customer, u.email, s.name AS service, o.link, o.quantity, o.total, ' +
+      'o.status, o.payment_status, o.created_at FROM orders o ' +
+      'JOIN users u ON u.id = o.user_id JOIN services s ON s.id = o.service_id ' +
+      'ORDER BY o.id DESC LIMIT 200'
+    ).all();
+    return json({ orders: r.results });
+  }
+
+  const b = await request.json().catch(() => ({}));
+
+  if (name === 'order-status') {
+    const id = Number(b.id);
+    if (!id) return json({ error: 'Missing order id.' }, 400);
+    if (b.status !== undefined) {
+      if (!ORDER_STATUS.includes(b.status)) return json({ error: 'Invalid order status.' }, 400);
+      await db.prepare('UPDATE orders SET status=? WHERE id=?').bind(b.status, id).run();
+    }
+    if (b.payment_status !== undefined) {
+      if (!PAY_STATUS.includes(b.payment_status)) return json({ error: 'Invalid payment status.' }, 400);
+      await db.prepare('UPDATE orders SET payment_status=? WHERE id=?').bind(b.payment_status, id).run();
+    }
+    return json({ ok: true });
+  }
+
+  // service-save: create when no id, otherwise update
+  const svcName = String(b.name || '').trim().slice(0, 120);
+  const platform = String(b.platform || '').trim().slice(0, 60);
+  const description = String(b.description || '').trim().slice(0, 500);
+  const price = Number(b.price);
+  const active = b.active ? 1 : 0;
+  if (!svcName || !platform) return json({ error: 'Name and platform are required.' }, 400);
+  if (!Number.isFinite(price) || price < 0) return json({ error: 'Enter a valid price.' }, 400);
+
+  if (b.id) {
+    await db.prepare('UPDATE services SET name=?, platform=?, description=?, price=?, active=? WHERE id=?')
+      .bind(svcName, platform, description, price, active, Number(b.id)).run();
+  } else {
+    await db.prepare('INSERT INTO services(name, platform, description, price, active) VALUES (?,?,?,?,?)')
+      .bind(svcName, platform, description, price, active).run();
+  }
+  return json({ ok: true });
+}

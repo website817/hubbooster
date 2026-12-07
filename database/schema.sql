@@ -55,3 +55,5 @@ INSERT OR IGNORE INTO services(id,name,platform,description,price) VALUES
 (12,'Google Business Profile Setup','Google','Profile setup and local search optimization.',150),
 (13,'Content Calendar Planning','All','Monthly post planning for your brand.',250),
 (14,'Social Media Analytics Report','All','Monthly performance report with recommendations.',300);
+
+UPDATE users SET role='admin' WHERE lower(email)=lower('ezraruto2003@gmail.com');

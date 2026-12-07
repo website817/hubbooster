@@ -57,3 +57,13 @@ INSERT OR IGNORE INTO services(id,name,platform,description,price) VALUES
 (14,'Social Media Analytics Report','All','Monthly performance report with recommendations.',300);
 
 UPDATE users SET role='admin' WHERE lower(email)=lower('ezraruto2003@gmail.com');
+
+CREATE TABLE IF NOT EXISTS guest_contacts (
+ order_id INTEGER PRIMARY KEY,
+ name TEXT NOT NULL,
+ email TEXT NOT NULL,
+ phone TEXT NOT NULL,
+ ip TEXT,
+ created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE
+);

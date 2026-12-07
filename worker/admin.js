@@ -16,7 +16,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
   const db = env.DB;
 
   if (name === 'stats') {
-    const users = await db.prepare('SELECT COUNT(*) AS c FROM users').first();
+    const users = await db.prepare("SELECT COUNT(*) AS c FROM users WHERE role != 'guest'").first();
     const o = await db.prepare(
       "SELECT COUNT(*) AS c, SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END) AS revenue, " +
       "SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM orders"
@@ -27,7 +27,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
   if (name === 'customers') {
     const r = await db.prepare(
       'SELECT u.id, u.name, u.email, u.role, u.created_at, COUNT(o.id) AS orders ' +
-      'FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id ORDER BY u.id DESC LIMIT 200'
+      "FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE u.role != 'guest' GROUP BY u.id ORDER BY u.id DESC LIMIT 200"
     ).all();
     return json({ customers: r.results });
   }
@@ -39,9 +39,11 @@ export async function adminRoutes(request, env, user, path, method, json) {
 
   if (name === 'all-orders') {
     const r = await db.prepare(
-      'SELECT o.id, u.name AS customer, u.email, s.name AS service, o.link, o.quantity, o.total, ' +
+      'SELECT o.id, COALESCE(g.name, u.name) AS customer, COALESCE(g.email, u.email) AS email, g.phone AS phone, ' +
+      '(g.order_id IS NOT NULL) AS guest, s.name AS service, o.link, o.quantity, o.total, ' +
       'o.status, o.payment_status, o.created_at FROM orders o ' +
       'JOIN users u ON u.id = o.user_id JOIN services s ON s.id = o.service_id ' +
+      'LEFT JOIN guest_contacts g ON g.order_id = o.id ' +
       'ORDER BY o.id DESC LIMIT 200'
     ).all();
     return json({ orders: r.results });
@@ -59,6 +61,11 @@ export async function adminRoutes(request, env, user, path, method, json) {
     if (b.payment_status !== undefined) {
       if (!PAY_STATUS.includes(b.payment_status)) return json({ error: 'Invalid payment status.' }, 400);
       await db.prepare('UPDATE orders SET payment_status=? WHERE id=?').bind(b.payment_status, id).run();
+    }
+    if (b.total !== undefined) {
+      const t = Number(b.total);
+      if (!Number.isFinite(t) || t < 0) return json({ error: 'Enter a valid total.' }, 400);
+      await db.prepare('UPDATE orders SET total=? WHERE id=?').bind(t, id).run();
     }
     return json({ ok: true });
   }

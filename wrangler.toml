@@ -5,5 +5,5 @@ compatibility_date = "2026-12-07"
 [[d1_databases]]
 binding = "DB"
 database_name = "hubbooster-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "f0914007-b3b6-4fdf-b6cf-06e32cab4d89"
 migrations_dir = "database/migrations"

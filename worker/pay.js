@@ -7,7 +7,7 @@ const COUNTRIES = {
   MW: { name: 'Malawi', currency: 'MWK' }
 };
 const mode = env => (env.PESAPAL_ENV === 'live' ? 'live' : 'sandbox');
-const base = env => (mode(env) === 'live' ? 'https://pay.pesapal.com/pesapalv3' : 'https://cybqa.pesapal.com/pesapalv3');
+const base = env => (mode(env) === 'live' ? 'https://pay.pesapal.com/v3' : 'https://cybqa.pesapal.com/pesapalv3');
 const hasKeys = (env, cc) => !!(env['PESAPAL_' + cc + '_KEY'] && env['PESAPAL_' + cc + '_SECRET']);
 
 let ready = false;

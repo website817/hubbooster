@@ -1,9 +1,12 @@
 // Public routes (no login): place an order as a guest, and track it.
 import { publicSite } from './site.js';
+import { publicTestimonials, submitContact } from './content.js';
 const GUEST_EMAIL = 'guest@hubbooster.invalid';
 const clean = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export async function guestRoutes(request, env, path, method, json) {
+  if (path === '/api/public/testimonials') return method === 'GET' ? publicTestimonials(env) : json({ error: 'Method not allowed.' }, 405);
+  if (path === '/api/public/contact') return method === 'POST' ? submitContact(request, env, json) : json({ error: 'Method not allowed.' }, 405);
   if (path === '/api/public/site') return method === 'GET' ? publicSite(env) : json({ error: 'Method not allowed.' }, 405);
   if (method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   const db = env.DB;

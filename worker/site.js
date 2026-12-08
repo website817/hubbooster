@@ -1,5 +1,5 @@
 // Editable website settings: defaults, validation, draft / publish / versions.
-const IDS = ['services', 'order', 'about', 'how', 'track', 'contact'];
+const IDS = ['services', 'order', 'about', 'testimonials', 'how', 'track', 'contact'];
 
 export const DEFAULTS = {
   name: 'Hubbooster',
@@ -20,7 +20,7 @@ export const DEFAULTS = {
   footer: { text: '© 2026 Hubbooster. Digital growth starts here.' },
   sections: [
     { id: 'services', visible: true }, { id: 'order', visible: true }, { id: 'about', visible: false },
-    { id: 'how', visible: true }, { id: 'track', visible: true }, { id: 'contact', visible: false }
+    { id: 'testimonials', visible: false }, { id: 'how', visible: true }, { id: 'track', visible: true }, { id: 'contact', visible: false }
   ]
 };
 

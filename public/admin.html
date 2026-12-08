@@ -14,8 +14,8 @@ header b{font-size:18px;letter-spacing:.02em}
 header span{color:var(--muted);margin-left:8px;font-weight:400}
 header a,header button{color:var(--muted);background:none;border:0;font:inherit;text-decoration:none;cursor:pointer;margin-left:14px}
 main{max-width:1100px;margin:0 auto;padding:16px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line)}
-nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--panel);border-top:1px solid var(--line)}
+nav button{flex:1 0 auto;min-width:86px;padding:14px 4px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
 nav button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
 h2{margin:4px 0 14px;font-size:20px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.bar h2{margin:0}.bar .btn{padding:8px 14px;font-size:14px}
@@ -46,6 +46,14 @@ label.check input{width:auto}
 .msg.err{color:var(--danger)}
 .off{opacity:.55}
 .gate{max-width:420px;margin:12vh auto;text-align:center;padding:0 16px}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:600}
+details label{margin-top:10px}
+input[type=color]{height:44px;padding:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow .btn{padding:6px 12px}
+#wFrame{display:block;margin:10px auto 0;width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#000}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -95,6 +103,41 @@ label.check input{width:auto}
     </table></div>
   </section>
 
+  <section id="tab-messages" hidden>
+    <h2>Inbox</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>From</th><th>Message</th><th></th></tr></thead>
+      <tbody id="msgs"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-reviews" hidden>
+    <h2>Testimonials</h2>
+    <form id="tmForm">
+      <input type="hidden" id="tId">
+      <label>Customer name<input id="tName" required maxlength="80"></label>
+      <label>Testimonial<textarea id="tText" rows="3" required maxlength="500"></textarea></label>
+      <label class="check"><input id="tVis" type="checkbox" checked> Show on the website</label>
+      <div class="actions"><button class="btn" id="tSave" type="submit">Add testimonial</button><button class="btn ghost" id="tCancel" type="button" hidden>Cancel edit</button></div>
+    </form>
+    <div class="wrap"><table>
+      <thead><tr><th>Testimonial</th><th>Status</th><th></th></tr></thead>
+      <tbody id="tms"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-website" hidden>
+    <div class="bar"><h2>Website</h2>
+      <div class="actions"><button class="btn ghost" id="wSave" type="button">Save draft</button><button class="btn" id="wPub" type="button">Publish</button></div></div>
+    <div class="actions" style="margin-bottom:12px">
+      <button class="btn ghost" id="wModeEdit" type="button">Edit</button><button class="btn ghost" id="wModePrev" type="button">Preview</button></div>
+    <div id="wEdit"><div id="wFields"></div>
+      <details><summary>Version history</summary><div id="wVers"></div></details></div>
+    <div id="wPrev" hidden>
+      <div class="actions"><button class="btn ghost" data-w="390px" type="button">Mobile</button><button class="btn ghost" data-w="100%" type="button">Desktop</button></div>
+      <iframe id="wFrame" title="Website preview"></iframe></div>
+  </section>
+
   <section id="tab-customers" hidden>
     <div class="bar"><h2>Customers</h2><button class="btn ghost" data-dl="customers" type="button">Download CSV</button></div>
     <div class="wrap"><table>
@@ -115,6 +158,9 @@ label.check input{width:auto}
   <button data-tab="orders" aria-selected="false">Orders</button>
   <button data-tab="services" aria-selected="false">Services</button>
   <button data-tab="customers" aria-selected="false">Customers</button>
+  <button data-tab="messages" aria-selected="false">Inbox</button>
+  <button data-tab="reviews" aria-selected="false">Reviews</button>
+  <button data-tab="website" aria-selected="false">Website</button>
 </nav>
 
 <script>
@@ -137,9 +183,10 @@ const opts = (list, cur) => list.map(v => `<option value="${v}"${v === cur ? ' s
 
 async function loadStats() {
   const s = await api('/api/admin/stats');
+  document.querySelector('[data-tab=messages]').textContent = s.unread ? `Inbox (${s.unread})` : 'Inbox';
   $('#stats').innerHTML = [
     [s.orders, 'Total orders'], [s.pending, 'Pending orders'],
-    [kes(s.revenue), 'Paid revenue'], [s.users, 'Registered users']
+    [kes(s.revenue), 'Paid revenue'], [s.users, 'Registered users'], [s.unread, 'Unread messages']
   ].map(([v, l]) => `<div class="stat"><strong>${esc(v)}</strong><small>${l}</small></div>`).join('');
 }
 async function loadOrders() {
@@ -165,7 +212,7 @@ async function loadCustomers() {
   $('#customers').innerHTML = customers.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td>
     <td>${esc(c.role)}</td><td>${c.orders}</td><td>${day(c.created_at)}</td></tr>`).join('');
 }
-const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers };
+const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers, messages: loadMsgs, reviews: loadReviews, website: loadSite };
 
 async function show(tab) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
@@ -227,6 +274,115 @@ function save(name, text, type) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+/* ---------- inbox and testimonials ---------- */
+let tms = [];
+async function loadMsgs() {
+  const { items } = await api('/api/admin/msg-list');
+  $('#msgs').innerHTML = items.length ? items.map(m => `<tr class="${m.is_read ? 'off' : ''}">
+    <td>${esc(m.name)}<small><a href="tel:${esc(String(m.phone).replace(/\s/g, ''))}" style="color:var(--accent)">${esc(m.phone)}</a></small><small>${day(m.created_at)}</small></td>
+    <td style="white-space:pre-wrap;min-width:200px">${esc(m.message)}</td>
+    <td><button class="btn ghost" data-read="${m.id}:${m.is_read ? 0 : 1}" type="button">${m.is_read ? 'Mark unread' : 'Mark read'}</button>
+        <button class="btn ghost" data-delmsg="${m.id}" type="button">Delete</button></td></tr>`).join('')
+    : '<tr><td colspan="3">No messages yet. Messages from the website contact form appear here.</td></tr>';
+}
+$('#msgs').addEventListener('click', async e => {
+  const r = e.target.closest('[data-read]'), d = e.target.closest('[data-delmsg]');
+  try {
+    if (r) { const [id, v] = r.dataset.read.split(':'); await api('/api/admin/msg-update', { id: Number(id), read: v === '1' }); }
+    else if (d) { if (!confirm('Delete this message?')) return; await api('/api/admin/msg-delete', { id: Number(d.dataset.delmsg) }); }
+    else return;
+    loadMsgs(); loadStats();
+  } catch (err) { say(err.message, true); }
+});
+
+async function loadReviews() {
+  tms = (await api('/api/admin/tm-list')).items;
+  $('#tms').innerHTML = tms.length ? tms.map((t, i) => `<tr class="${t.visible ? '' : 'off'}">
+    <td>${esc(t.name)}<small>${esc(t.text)}</small></td><td>${t.visible ? 'Visible' : 'Hidden'}</td>
+    <td><button class="btn ghost" data-tedit="${i}" type="button">Edit</button> <button class="btn ghost" data-tdel="${t.id}" type="button">Delete</button></td></tr>`).join('')
+    : '<tr><td colspan="3">No testimonials yet. Add real ones from your customers.</td></tr>';
+}
+function resetTm() { $('#tmForm').reset(); $('#tId').value = ''; $('#tVis').checked = true; $('#tSave').textContent = 'Add testimonial'; $('#tCancel').hidden = true; }
+$('#tCancel').onclick = resetTm;
+$('#tmForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/tm-save', { id: Number($('#tId').value) || undefined, name: $('#tName').value, text: $('#tText').value, visible: $('#tVis').checked });
+    say('Testimonial saved. Turn on the Testimonials section in the Website tab to show it.'); resetTm(); loadReviews();
+  } catch (err) { say(err.message, true); }
+});
+$('#tms').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-tedit]'), del = e.target.closest('[data-tdel]');
+  if (ed) {
+    const t = tms[Number(ed.dataset.tedit)];
+    $('#tId').value = t.id; $('#tName').value = t.name; $('#tText').value = t.text; $('#tVis').checked = !!t.visible;
+    $('#tSave').textContent = 'Save changes'; $('#tCancel').hidden = false; $('#tmForm').scrollIntoView({ behavior: 'smooth' });
+  } else if (del) {
+    if (!confirm('Delete this testimonial?')) return;
+    try { await api('/api/admin/tm-delete', { id: Number(del.dataset.tdel) }); loadReviews(); } catch (err) { say(err.message, true); }
+  }
+});
+
+/* ---------- website editor ---------- */
+let W = null;
+const getp = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const setp = (o, p, v) => { const ks = p.split('.'), l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
+const SEC = { services: 'Services', order: 'Order form', about: 'About us', how: 'How it works', track: 'Track order', contact: 'Contact', testimonials: 'Testimonials' };
+const FIELDS = [
+  ['General', [['name', 'Website name'], ['logo', 'Logo image link (https://...)'], ['whatsapp', 'WhatsApp number (e.g. 254712345678)']]],
+  ['Colours', [['theme.accent', 'Button and highlight colour', 'color'], ['theme.bg', 'Background colour', 'color']]],
+  ['Announcement banner', [['banner.text', 'Message'], ['banner.link', 'Link (https://... or #order)']]],
+  ['Homepage', [['hero.title', 'Main heading'], ['hero.text', 'Description', 'textarea'], ['hero.cta1', 'Main button text'], ['hero.cta2', 'Second button text'], ['hero.trust', 'Trust line']]],
+  ['About us', [['about.title', 'Heading'], ['about.text', 'Text', 'textarea']]],
+  ['Contact', [['contact.phone', 'Phone'], ['contact.email', 'Email'], ['contact.address', 'Address']]],
+  ['Social links', [['social.facebook', 'Facebook'], ['social.instagram', 'Instagram'], ['social.x', 'X'], ['social.tiktok', 'TikTok'], ['social.youtube', 'YouTube']]],
+  ['Footer', [['footer.text', 'Footer text']]]
+];
+const sendFrame = () => { const f = $('#wFrame'); if (f.contentWindow && W) f.contentWindow.postMessage({ siteDraft: W }, location.origin); };
+function renderSite() {
+  const field = ([k, l, ty]) => ty === 'textarea'
+    ? `<label>${l}<textarea data-k="${k}" rows="3">${esc(getp(W, k))}</textarea></label>`
+    : `<label>${l}<input data-k="${k}" type="${ty || 'text'}" value="${esc(getp(W, k))}"></label>`;
+  $('#wFields').innerHTML = FIELDS.map(([t, fs]) => `<details><summary>${t}</summary>${fs.map(field).join('')}</details>`).join('')
+    + `<details open><summary>Sections: order and visibility</summary>${W.sections.map((s, i) => `<div class="srow">
+      <label class="check" style="margin:0"><input type="checkbox" data-vis="${i}"${s.visible ? ' checked' : ''}> ${SEC[s.id]}</label>
+      <span><button class="btn ghost" data-mv="${i}:-1" type="button" aria-label="Move up">↑</button> <button class="btn ghost" data-mv="${i}:1" type="button" aria-label="Move down">↓</button></span></div>`).join('')}</details>`;
+  sendFrame();
+}
+function renderVers(list) {
+  $('#wVers').innerHTML = list.length ? list.map(v => `<div class="srow"><span>#${v.id} · ${esc(String(v.created_at).slice(0, 16))} · ${esc(v.note)}</span>
+    <button class="btn ghost" data-rest="${v.id}" type="button">Restore to draft</button></div>`).join('') : '<p class="msg">No published versions yet.</p>';
+}
+async function loadSite() { const d = await api('/api/admin/site-get'); W = d.draft; renderSite(); renderVers(d.versions); }
+async function saveDraft() { W = (await api('/api/admin/site-save', { draft: W })).draft; }
+
+$('#wFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) { setp(W, k, e.target.value); sendFrame(); } });
+$('#wFields').addEventListener('change', e => { const i = e.target.dataset.vis; if (i !== undefined) { W.sections[i].visible = e.target.checked; sendFrame(); } });
+$('#wFields').addEventListener('click', e => {
+  const b = e.target.closest('[data-mv]'); if (!b) return;
+  const [i, d] = b.dataset.mv.split(':').map(Number), j = i + d;
+  if (j < 0 || j >= W.sections.length) return;
+  [W.sections[i], W.sections[j]] = [W.sections[j], W.sections[i]]; renderSite();
+});
+$('#wSave').onclick = async () => { try { await saveDraft(); say('Draft saved. Visitors still see the published version.'); } catch (e) { say(e.message, true); } };
+$('#wPub').onclick = async () => {
+  if (!confirm('Publish these changes to the live website?')) return;
+  try { await saveDraft(); await api('/api/admin/site-publish', {}); say('Published. The live site updates within about 20 seconds.'); loadSite(); }
+  catch (e) { say(e.message, true); }
+};
+$('#wVers').addEventListener('click', async e => {
+  const b = e.target.closest('[data-rest]'); if (!b) return;
+  try { W = (await api('/api/admin/site-restore', { id: Number(b.dataset.rest) })).draft; renderSite(); say('Version restored to your draft. Review it, then Publish.'); }
+  catch (err) { say(err.message, true); }
+});
+$('#wModeEdit').onclick = () => { $('#wEdit').hidden = false; $('#wPrev').hidden = true; };
+$('#wModePrev').onclick = () => {
+  $('#wEdit').hidden = true; $('#wPrev').hidden = false;
+  if (!$('#wFrame').src) $('#wFrame').src = '/?preview=1'; else sendFrame();
+};
+$('#wPrev').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) $('#wFrame').style.width = b.dataset.w; });
+$('#wFrame').addEventListener('load', sendFrame);
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 document.addEventListener('click', async e => {

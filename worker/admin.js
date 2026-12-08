@@ -1,7 +1,8 @@
 // Admin API routes for Hubbooster. Every route requires a logged-in admin.
 import { siteAdmin } from './site.js';
-const POSTS = ['service-save', 'order-status', 'site-save', 'site-publish', 'site-restore'];
-const ROUTES = ['stats', 'customers', 'services', 'all-orders', 'site-get', ...POSTS];
+import { contentAdmin, unreadCount } from './content.js';
+const POSTS = ['service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete'];
+const ROUTES = ['stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', ...POSTS];
 const ORDER_STATUS = ['pending', 'processing', 'completed', 'cancelled'];
 const PAY_STATUS = ['unpaid', 'paid', 'refunded'];
 
@@ -16,6 +17,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
   if (isPost !== (method === 'POST')) return json({ error: 'Method not allowed.' }, 405);
 
   if (name.startsWith('site-')) return siteAdmin(name, request, env, json);
+  if (name.startsWith('tm-') || name.startsWith('msg-')) return contentAdmin(name, request, env, json);
 
   const db = env.DB;
 
@@ -25,7 +27,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
       "SELECT COUNT(*) AS c, SUM(CASE WHEN payment_status='paid' THEN total ELSE 0 END) AS revenue, " +
       "SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM orders"
     ).first();
-    return json({ users: users.c, orders: o.c, revenue: o.revenue || 0, pending: o.pending || 0 });
+    return json({ users: users.c, orders: o.c, revenue: o.revenue || 0, pending: o.pending || 0, unread: await unreadCount(db) });
   }
 
   if (name === 'customers') {

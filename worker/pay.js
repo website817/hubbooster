@@ -4,7 +4,10 @@ const COUNTRIES = {
   KE: { name: 'Kenya', currency: 'KES' },
   UG: { name: 'Uganda', currency: 'UGX' },
   TZ: { name: 'Tanzania', currency: 'TZS' },
-  MW: { name: 'Malawi', currency: 'MWK' }
+  MW: { name: 'Malawi', currency: 'MWK' },
+  RW: { name: 'Rwanda', currency: 'RWF' },
+  ZM: { name: 'Zambia', currency: 'ZMW' },
+  ZW: { name: 'Zimbabwe', currency: 'USD' }
 };
 const mode = env => (env.PESAPAL_ENV === 'live' ? 'live' : 'sandbox');
 const base = env => (mode(env) === 'live' ? 'https://pay.pesapal.com/v3' : 'https://cybqa.pesapal.com/pesapalv3');
@@ -172,7 +175,7 @@ export async function payAdmin(name, request, env, json) {
   const b = await request.json().catch(() => ({}));
   if (name === 'pay-rates-save') {
     const rates = b.rates && typeof b.rates === 'object' ? b.rates : {};
-    for (const cc of ['UG', 'TZ', 'MW']) {
+    for (const cc of ['UG', 'TZ', 'MW', 'RW', 'ZM', 'ZW']) {
       const v = Number(rates[cc]);
       if (Number.isFinite(v) && v > 0 && v <= 10000000) {
         await db.prepare('INSERT OR REPLACE INTO pay_config(key, value) VALUES(?, ?)').bind('rate:' + cc, String(v)).run();

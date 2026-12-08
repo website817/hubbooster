@@ -26,12 +26,36 @@ jobs:
           printf '%s' "$PESAPAL_ENV" | wrangler secret put PESAPAL_ENV --name hubbooster
           printf '%s' "$PESAPAL_KE_KEY" | wrangler secret put PESAPAL_KE_KEY --name hubbooster
           printf '%s' "$PESAPAL_KE_SECRET" | wrangler secret put PESAPAL_KE_SECRET --name hubbooster
+          printf '%s' "$PESAPAL_UG_KEY" | wrangler secret put PESAPAL_UG_KEY --name hubbooster
+          printf '%s' "$PESAPAL_UG_SECRET" | wrangler secret put PESAPAL_UG_SECRET --name hubbooster
+          printf '%s' "$PESAPAL_TZ_KEY" | wrangler secret put PESAPAL_TZ_KEY --name hubbooster
+          printf '%s' "$PESAPAL_TZ_SECRET" | wrangler secret put PESAPAL_TZ_SECRET --name hubbooster
+          printf '%s' "$PESAPAL_MW_KEY" | wrangler secret put PESAPAL_MW_KEY --name hubbooster
+          printf '%s' "$PESAPAL_MW_SECRET" | wrangler secret put PESAPAL_MW_SECRET --name hubbooster
+          printf '%s' "$PESAPAL_RW_KEY" | wrangler secret put PESAPAL_RW_KEY --name hubbooster
+          printf '%s' "$PESAPAL_RW_SECRET" | wrangler secret put PESAPAL_RW_SECRET --name hubbooster
+          printf '%s' "$PESAPAL_ZM_KEY" | wrangler secret put PESAPAL_ZM_KEY --name hubbooster
+          printf '%s' "$PESAPAL_ZM_SECRET" | wrangler secret put PESAPAL_ZM_SECRET --name hubbooster
+          printf '%s' "$PESAPAL_ZW_KEY" | wrangler secret put PESAPAL_ZW_KEY --name hubbooster
+          printf '%s' "$PESAPAL_ZW_SECRET" | wrangler secret put PESAPAL_ZW_SECRET --name hubbooster
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PESAPAL_ENV: ${{ secrets.PESAPAL_ENV }}
           PESAPAL_KE_KEY: ${{ secrets.PESAPAL_KE_KEY }}
           PESAPAL_KE_SECRET: ${{ secrets.PESAPAL_KE_SECRET }}
+          PESAPAL_UG_KEY: ${{ secrets.PESAPAL_UG_KEY }}
+          PESAPAL_UG_SECRET: ${{ secrets.PESAPAL_UG_SECRET }}
+          PESAPAL_TZ_KEY: ${{ secrets.PESAPAL_TZ_KEY }}
+          PESAPAL_TZ_SECRET: ${{ secrets.PESAPAL_TZ_SECRET }}
+          PESAPAL_MW_KEY: ${{ secrets.PESAPAL_MW_KEY }}
+          PESAPAL_MW_SECRET: ${{ secrets.PESAPAL_MW_SECRET }}
+          PESAPAL_RW_KEY: ${{ secrets.PESAPAL_RW_KEY }}
+          PESAPAL_RW_SECRET: ${{ secrets.PESAPAL_RW_SECRET }}
+          PESAPAL_ZM_KEY: ${{ secrets.PESAPAL_ZM_KEY }}
+          PESAPAL_ZM_SECRET: ${{ secrets.PESAPAL_ZM_SECRET }}
+          PESAPAL_ZW_KEY: ${{ secrets.PESAPAL_ZW_KEY }}
+          PESAPAL_ZW_SECRET: ${{ secrets.PESAPAL_ZW_SECRET }}
 
       - name: Deploy Hubbooster
         run: wrangler deploy

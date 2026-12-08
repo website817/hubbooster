@@ -78,6 +78,45 @@ main{display:flex;flex-direction:column}main>*{width:100%}
 #msgForm{max-width:560px;margin-top:18px}
 [hidden]{display:none!important}
 @media (max-width:520px){header nav a.hide-sm{display:none}.two{grid-template-columns:1fr}}
+/* HUBBOOSTER PREMIUM REDESIGN */
+:root{--bg:#080d1b;--panel:#111a2e;--line:#263653;--text:#f3f6ff;--mute:#a4b2ca;--gold:#a78bfa;--ok:#35d39a;--danger:#ff647c}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% 0%,#1b2450,#080d1b 65%);color:var(--text)}
+header{background:#080d1bf5;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{font-weight:900;color:#fff}
+.wrap{width:min(1120px,92%)}
+.hero{text-align:center;padding-top:65px!important;padding-bottom:55px!important}
+.hero h1{max-width:850px;margin:0 auto 18px;font-size:clamp(36px,6vw,66px);line-height:1.08;letter-spacing:-2px;background:linear-gradient(100deg,#fff,#b8a4ff,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:680px;margin:0 auto 20px;color:var(--mute);line-height:1.8}
+.cta{justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{background:linear-gradient(110deg,#7657ee,#367cf6);color:#fff;border:0;border-radius:12px;padding:13px 21px;font-weight:800}
+.btn.ghost{background:#17233b;border:1px solid #344566;color:#e8edff}
+section{padding:35px 0}
+section h2{font-size:clamp(25px,4vw,36px)}
+.lead,.trust{color:var(--mute)}
+.card,.svc{background:linear-gradient(145deg,#151f36,#10182a);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px #0003}
+.svc{padding:22px;transition:transform .2s,border-color .2s}
+.svc:hover{transform:translateY(-4px);border-color:#8b78f5}
+.svc h3{color:#fff;font-size:19px}
+.svc p{color:var(--mute);line-height:1.6}
+.pill{background:#29234d;color:#c9baff;border:1px solid #51458c;border-radius:30px;padding:5px 11px;font-size:12px;font-weight:700}
+.price{color:#67e8f9;font-size:23px;font-weight:900;margin:15px 0}
+input,select,textarea{background:#0b1426!important;color:#f3f6ff!important;border:1px solid #344563!important;border-radius:10px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #8068ed!important}
+label{color:#dce5fa}
+footer{background:#080d1b;border-color:var(--line)}
+.banner{background:linear-gradient(90deg,#a78bfa,#67e8f9);color:#091326}
+.tm>*{background:#111a2e;border:1px solid var(--line);border-radius:16px;padding:18px}
+@media(max-width:600px){.hero{padding-top:45px!important;padding-bottom:35px!important}.hero h1{letter-spacing:-1px}section{padding:25px 0}.svc{padding:18px}}
+
+
+/* SERVICE SEARCH AND PLATFORM FILTERS */
+.service-tools{margin:22px 0}
+#serviceSearch{width:100%;max-width:560px;padding:14px 16px;font-size:15px}
+.service-filters{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 22px}
+.filter-btn{background:#15213a;color:#dce5fa;border:1px solid #344563;border-radius:30px;padding:9px 16px;font-weight:700;cursor:pointer}
+.filter-btn.active{background:linear-gradient(110deg,#7657ee,#367cf6);border-color:transparent;color:white}
+
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
@@ -118,7 +157,12 @@ if ('serviceWorker' in navigator) {
   <section id="services"><div class="wrap">
     <h2>Services</h2>
     <p class="lead">Prices are in Kenyan shillings, per 1,000 units. Your total is shown before you order.</p>
-    <div class="grid" id="svcGrid"><p class="lead">Loading services…</p></div>
+
+<div class="service-tools">
+  <input id="serviceSearch" type="search" placeholder="Search Instagram, TikTok, YouTube services..." aria-label="Search services">
+  <div id="serviceFilters" class="service-filters"></div>
+</div>
+<div class="grid" id="svcGrid"><p class="lead">Loading services…</p></div>
   </div></section>
 
   <section id="order"><div class="wrap">
@@ -221,19 +265,65 @@ function total() {
   const s = services.find(x => String(x.id) === $('#oService').value);
   $('#oTot').value = kes(s ? s.price * (Number($('#oQty').value) || 0) / 1000 : 0);
 }
+
+let activePlatform = 'all';
+let serviceQuery = '';
+
+function renderServices() {
+  const platforms = [...new Set(services.map(s => String(s.platform || 'Other').trim()).filter(Boolean))];
+
+  if (!platforms.some(p => p.toLowerCase() === activePlatform.toLowerCase()) && activePlatform !== 'all') {
+    activePlatform = 'all';
+  }
+
+  $('#serviceFilters').innerHTML =
+    `<button type="button" class="filter-btn ${activePlatform === 'all' ? 'active' : ''}" data-filter="all">All services</button>` +
+    platforms.map(p => `<button type="button" class="filter-btn ${p.toLowerCase() === activePlatform.toLowerCase() ? 'active' : ''}" data-filter="${esc(p)}">${esc(p)}</button>`).join('');
+
+  const filtered = services.filter(s => {
+    const platform = String(s.platform || 'Other').toLowerCase();
+    const searchText = `${s.name || ''} ${s.description || ''} ${s.platform || ''}`.toLowerCase();
+    return (activePlatform === 'all' || platform === activePlatform.toLowerCase())
+      && searchText.includes(serviceQuery);
+  });
+
+  $('#svcGrid').innerHTML = filtered.length
+    ? filtered.map(s => `<article class="card svc">
+        <span class="pill">${esc(s.platform || 'Other')}</span>
+        <h3>${esc(s.name)}</h3>
+        <p>${esc(s.description)}</p>
+        <div class="price">${kes(s.price)} <span class="lead" style="font-weight:400">per 1,000</span></div>
+        <button class="btn ghost sm" data-pick="${esc(s.id)}" type="button">Order this</button>
+      </article>`).join('')
+    : '<p class="lead">No matching services found. Try another search or platform.</p>';
+}
+
+$('#serviceFilters').addEventListener('click', e => {
+  const b = e.target.closest('[data-filter]');
+  if (!b) return;
+  activePlatform = b.dataset.filter.toLowerCase();
+  renderServices();
+});
+
+$('#serviceSearch').addEventListener('input', e => {
+  serviceQuery = e.target.value.trim().toLowerCase();
+  renderServices();
+});
+
 async function loadServices() {
   try {
     const d = await api('/api/services');
     services = Array.isArray(d) ? d : (d.services || []);
-    $('#svcGrid').innerHTML = services.length ? services.map(s => `<article class="card svc">
-      <span class="pill">${esc(s.platform)}</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p>
-      <div class="price">${kes(s.price)} <span class="lead" style="font-weight:400">per 1,000</span></div>
-      <button class="btn ghost sm" data-pick="${esc(s.id)}" type="button">Order this</button></article>`).join('')
-      : '<p class="lead">Services are being updated. Please check back soon.</p>';
-    $('#oService').innerHTML = services.map(s => `<option value="${esc(s.id)}">${esc(s.name)}, ${kes(s.price)} per 1,000</option>`).join('');
+    renderServices();
+    $('#oService').innerHTML = services.map(s =>
+      `<option value="${esc(s.id)}">${esc(s.name)}, ${kes(s.price)} per 1,000</option>`
+    ).join('');
     total();
-  } catch (e) { $('#svcGrid').innerHTML = '<p class="lead">Could not load services. Refresh the page to try again.</p>'; }
+  } catch (e) {
+    $('#svcGrid').innerHTML = '<p class="lead">Could not load services. Refresh the page to try again.</p>';
+  }
 }
+
 $('#svcGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-pick]'); if (!b) return;
   $('#oService').value = b.dataset.pick; total();

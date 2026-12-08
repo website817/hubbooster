@@ -1,154 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hubbooster Customer Dashboard</title>
+<title>Dashboard | Hubbooster</title>
 <style>
+:root{--bg:#080d1c;--panel:#111a33;--line:#243158;--text:#e8edfb;--muted:#9aa7c7;--accent:#4fe3c2;--danger:#ff7a8a;--ok:#6ee7a8;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
-header{background:#101c35;color:white;padding:22px}
-main{max-width:1100px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
-button{background:#1768ed;color:white;border:0;padding:12px;border-radius:8px}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
-table{width:100%;border-collapse:collapse}
-td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
-.hidden{display:none}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+header b{font-size:18px}
+header a{color:var(--muted);text-decoration:none}
+main{max-width:900px;margin:0 auto;padding:16px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line)}
+nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
+nav button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+h2{margin:4px 0 14px;font-size:20px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.bar h2{margin:0}.bar .btn{padding:8px 14px;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat strong{display:block;font-size:26px;line-height:1.2}
+.stat small,.muted{color:var(--muted)}
+.card{display:grid;gap:12px;margin-bottom:16px}
+label{display:grid;gap:4px;color:var(--muted);font-size:13px}
+select,input{background:#0b1226;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 10px;font:inherit;width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:#06241d;border:0;border-radius:8px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.6}
+.total{font-size:18px}
+.msg{min-height:22px;margin:0 0 10px;color:var(--muted)}
+.msg.err{color:var(--danger)}.msg.ok{color:var(--ok)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td small{color:var(--muted);display:block}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid var(--line);font-size:13px}
+.tag.completed,.tag.paid{color:var(--ok);border-color:var(--ok)}
+.tag.cancelled,.tag.refunded{color:var(--danger);border-color:var(--danger)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:11px;background:none;border:1px solid var(--line);border-radius:8px;color:var(--muted);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.auth{max-width:420px;margin:8vh auto 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h2>HUBBOOSTER</h2>Customer Dashboard</header>
-<main>
-<section id="login" class="card">
-<h2>Customer Login</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="loginUser()">Login</button>
-<p id="message"></p>
-</section>
+<header><b>Hubbooster</b><a href="/">Back to site</a></header>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<h2 id="welcome">Welcome</h2>
-<button onclick="logout()">Logout</button>
-</div>
-<div class="grid">
-<div class="card"><h3>My Orders</h3><h2 id="count">0</h2></div>
-<div class="card"><h3>Account</h3><p>Customer dashboard</p></div>
-</div>
-<div class="card">
-<h2>Available Services</h2>
-<select id="service"></select>
-<input id="link" placeholder="Social media link">
-<input id="quantity" type="number" min="1" placeholder="Quantity">
-<button onclick="placeOrder()">Place Order</button>
-<p id="orderMessage"></p>
-</div>
-<div class="card">
-<h2>My Orders</h2>
-<div style="overflow-x:auto">
-<table>
-<thead><tr><th>ID</th><th>Service</th><th>Total</th><th>Status</th></tr></thead>
-<tbody id="orders"></tbody>
-</table>
-</div>
-</div>
-</section>
+<main id="auth" class="auth" hidden>
+  <h2>Welcome</h2>
+  <div class="seg" style="margin-bottom:14px">
+    <button id="modeLogin" aria-pressed="true">Log in</button>
+    <button id="modeReg" aria-pressed="false">Create account</button>
+  </div>
+  <form class="card" id="authForm">
+    <label id="nameRow" hidden>Full name<input id="aName" autocomplete="name"></label>
+    <label>Email<input id="aEmail" type="email" required autocomplete="email"></label>
+    <label>Password<input id="aPass" type="password" required autocomplete="current-password"></label>
+    <button class="btn" id="aGo" type="submit">Log in</button>
+    <p class="msg" id="aMsg" role="status"></p>
+  </form>
 </main>
+
+<main id="app" hidden>
+  <p class="msg" id="msg" role="status"></p>
+
+  <section id="tab-overview">
+    <h2>Overview</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="tab-new" hidden>
+    <h2>New order</h2>
+    <form class="card" id="orderForm">
+      <label>Service<select id="oService" required></select></label>
+      <p class="muted" id="oInfo"></p>
+      <label>Link<input id="oLink" type="url" placeholder="https://" required></label>
+      <label>Quantity<input id="oQty" type="number" min="1" step="1" required></label>
+      <p class="total" id="oTotal">Total: KES 0</p>
+      <button class="btn" id="oGo" type="submit">Place order</button>
+    </form>
+  </section>
+
+  <section id="tab-orders" hidden>
+    <div class="bar"><h2>My orders</h2><button class="btn ghost" id="dlOrders" type="button">Download CSV</button></div>
+    <div class="wrap"><table>
+      <thead><tr><th>Order</th><th>Service</th><th>Quantity</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
+      <tbody id="orders"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-account" hidden>
+    <h2>Account</h2>
+    <div class="card">
+      <div><small class="muted">Name</small><div id="acName"></div></div>
+      <div><small class="muted">Email</small><div id="acEmail"></div></div>
+      <a class="btn" id="adminLink" href="/admin" style="text-decoration:none;text-align:center" hidden>Open admin dashboard</a>
+      <button class="btn ghost" id="logout">Log out</button>
+    </div>
+  </section>
+</main>
+
+<nav id="tabs" hidden>
+  <button data-tab="overview" aria-selected="true">Overview</button>
+  <button data-tab="new" aria-selected="false">New order</button>
+  <button data-tab="orders" aria-selected="false">Orders</button>
+  <button data-tab="account" aria-selected="false">Account</button>
+</nav>
+
 <script>
-async function api(url,options={}){
-const r=await fetch(url,{credentials:'same-origin',...options});
-const d=await r.json();
-if(!r.ok)throw Error(d.error||'Request failed');
-return d;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kes = n => 'KES ' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+let services = [], me = null, registering = false, myOrders = [];
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || 'Something went wrong. Try again.'); e.status = r.status; throw e; }
+  return d;
 }
-async function loginUser(){
-try{
-await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('password').value})});
-await loadDashboard();
-}catch(e){document.getElementById('message').textContent=e.message}
+function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+/* ---------- auth ---------- */
+function setMode(reg) {
+  registering = reg;
+  $('#modeLogin').setAttribute('aria-pressed', !reg); $('#modeReg').setAttribute('aria-pressed', reg);
+  $('#nameRow').hidden = !reg; $('#aName').required = reg;
+  $('#aGo').textContent = reg ? 'Create account' : 'Log in';
+  $('#aPass').autocomplete = reg ? 'new-password' : 'current-password';
+  say($('#aMsg'), '');
 }
-async function loadDashboard(){
-try{
-const u=await api('/api/me');
-if(!u.user)return;
-document.getElementById('login').classList.add('hidden');
-document.getElementById('dashboard').classList.remove('hidden');
-document.getElementById('welcome').textContent='Welcome, '+u.user.name;
-await loadServices();
-await loadOrders();
-}catch(e){console.log(e.message)}
-}
-async function loadServices(){
-const d=await api('/api/services');
-const list=Array.isArray(d)?d:(d.services||[]);
-const s=document.getElementById('service');
-s.innerHTML='<option value="">Choose service</option>';
-list.forEach(x=>{
-if(Number(x.active)!==0){
-const o=document.createElement('option');
-o.value=x.id;o.textContent=x.name+' - KSh '+x.price;
-s.appendChild(o);
-}
+$('#modeLogin').onclick = () => setMode(false);
+$('#modeReg').onclick = () => setMode(true);
+
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#aGo'); btn.disabled = true; say($('#aMsg'), '');
+  const email = $('#aEmail').value.trim(), password = $('#aPass').value;
+  try {
+    if (registering) await api('/api/register', { name: $('#aName').value.trim(), email, password });
+    await api('/api/login', { email, password });
+    await start();
+  } catch (err) { say($('#aMsg'), err.message, 'err'); }
+  btn.disabled = false;
 });
+
+/* ---------- data ---------- */
+async function loadOrders() {
+  const rows = await api('/api/orders');
+  const list = Array.isArray(rows) ? rows : (rows.orders || []);
+  myOrders = list;
+  $('#orders').innerHTML = list.length ? list.map(o => `<tr>
+    <td>#${esc(o.id)}<small>${esc(String(o.created_at || '').slice(0, 10))}</small></td>
+    <td>${esc(o.service_name)}<small>${esc(o.link)}</small></td>
+    <td>${esc(o.quantity)}</td><td>${kes(o.total)}</td>
+    <td><span class="tag ${esc(o.status)}">${esc(o.status)}</span></td>
+    <td><span class="tag ${esc(o.payment_status)}">${esc(o.payment_status)}</span></td></tr>`).join('')
+    : '<tr><td colspan="6">No orders yet. Use New order to place your first one.</td></tr>';
+  const spent = list.filter(o => o.payment_status === 'paid').reduce((a, o) => a + Number(o.total || 0), 0);
+  $('#stats').innerHTML = [
+    [list.length, 'Total orders'],
+    [list.filter(o => o.status === 'pending' || o.status === 'processing').length, 'In progress'],
+    [list.filter(o => o.status === 'completed').length, 'Completed'],
+    [kes(spent), 'Paid so far']
+  ].map(([v, l]) => `<div class="stat"><strong>${esc(v)}</strong><small>${l}</small></div>`).join('');
 }
-async function loadOrders(){
-const d=await api('/api/orders');
-const list=Array.isArray(d)?d:(d.orders||[]);
-document.getElementById('count').textContent=list.length;
-document.getElementById('orders').innerHTML='';
-list.forEach(x=>{
-const tr=document.createElement('tr');
-[x.id,x.service_name||x.name||'Service',x.total,x.status].forEach(v=>{
-const td=document.createElement('td');td.textContent=v??'-';tr.appendChild(td);
+async function loadServices() {
+  const d = await api('/api/services');
+  services = Array.isArray(d) ? d : (d.services || []);
+  $('#oService').innerHTML = services.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  updateTotal();
+}
+function updateTotal() {
+  const s = services.find(x => String(x.id) === $('#oService').value);
+  const q = Number($('#oQty').value) || 0;
+  $('#oInfo').textContent = s ? `${s.description || ''} ${kes(s.price)} per 1,000.`.trim() : '';
+  $('#oTotal').textContent = 'Total: ' + kes(s ? s.price * q / 1000 : 0);
+}
+$('#oService').onchange = updateTotal; $('#oQty').oninput = updateTotal;
+
+$('#orderForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#oGo'); btn.disabled = true; say($('#msg'), '');
+  const id = Number($('#oService').value);
+  try {
+    const r = await api('/api/orders', { serviceId: id, service_id: id, link: $('#oLink').value.trim(), quantity: Number($('#oQty').value) });
+    say($('#msg'), `Order #${r.order_id} placed. Total ${kes(r.total)}. Payment is still pending.`, 'ok');
+    $('#orderForm').reset(); updateTotal(); await loadOrders(); show('orders');
+    say($('#msg'), `Order #${r.order_id} placed. Total ${kes(r.total)}. Payment is still pending.`, 'ok');
+  } catch (err) { say($('#msg'), err.message, 'err'); }
+  btn.disabled = false;
 });
-document.getElementById('orders').appendChild(tr);
-});
+
+
+function csv(rows, cols) {
+  const q = v => { v = String(v ?? ''); if (/^(=|@|[+\-](?![0-9]))/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  return '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\r\n');
 }
-async function placeOrder(){
-try{
-const service_id=Number(document.getElementById('service').value);
-const quantity=Number(document.getElementById('quantity').value);
-const link=document.getElementById('link').value;
-if(!service_id||quantity<1)throw Error('Select service and quantity');
-await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id,quantity,link})});
-document.getElementById('orderMessage').textContent='Order submitted';
-await loadOrders();
-}catch(e){document.getElementById('orderMessage').textContent=e.message}
+function save(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-async function logout(){
-await api('/api/logout',{method:'POST'});
-location.reload();
+const today = () => new Date().toISOString().slice(0, 10);
+$('#dlOrders').onclick = () => {
+  if (!myOrders.length) return say($('#msg'), 'You have no orders to download yet.', 'err');
+  save(`hubbooster-my-orders-${today()}.csv`, csv(myOrders, ['id', 'created_at', 'service_name', 'link', 'quantity', 'total', 'status', 'payment_status']), 'text/csv;charset=utf-8');
+  say($('#msg'), 'Download started. Check your Downloads folder.', 'ok');
+};
+
+/* ---------- navigation ---------- */
+function show(tab) {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  document.querySelectorAll('#app > section').forEach(s => s.hidden = s.id !== 'tab-' + tab);
+  say($('#msg'), '');
 }
-loadDashboard();
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
+$('#logout').onclick = async () => { try { await api('/api/logout', {}); } catch (e) {} location.reload(); };
+
+async function start() {
+  const d = await api('/api/me');
+  me = d.user || d;
+  $('#acName').textContent = me.name || ''; $('#acEmail').textContent = me.email || '';
+  $('#adminLink').hidden = me.role !== 'admin';
+  $('#auth').hidden = true; $('#app').hidden = false; $('#tabs').hidden = false;
+  await Promise.all([loadServices(), loadOrders()]);
+  show('overview');
+}
+start().catch(() => { $('#auth').hidden = false; });
 </script>
-
-<!-- HUBBOOSTER WHATSAPP SUPPORT -->
-<style>
-#hb-whatsapp{
- position:fixed;right:20px;bottom:20px;z-index:99999;
- background:#16a34a;color:white;padding:14px 20px;
- border-radius:50px;text-decoration:none;font-weight:bold;
- font-family:Arial,sans-serif;box-shadow:0 4px 15px #0004;
-}
-#hb-whatsapp:hover{background:#15803d}
-</style>
-<a id="hb-whatsapp"
- href="https://wa.me/254702641104?text=Hello%20Hubbooster%20Support%2C%20I%20need%20assistance."
- target="_blank" rel="noopener noreferrer">
- WhatsApp Support
-</a>
-<!-- END HUBBOOSTER WHATSAPP SUPPORT -->
-
-
-<!-- Hubbooster WhatsApp Support -->
-<a href="https://wa.me/254702641104?text=Hello%20Hubbooster%20Support"
-target="_blank" rel="noopener noreferrer"
-aria-label="Chat with Hubbooster support"
-style="position:fixed;right:18px;bottom:20px;z-index:99999;background:#16a34a;color:white;padding:14px 19px;border-radius:40px;text-decoration:none;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 4px 15px #0004">
-WhatsApp Support
-</a>
 </body>
 </html>

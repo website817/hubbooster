@@ -46,14 +46,6 @@ label.check input{width:auto}
 .msg.err{color:var(--danger)}
 .off{opacity:.55}
 .gate{max-width:420px;margin:12vh auto;text-align:center;padding:0 16px}
-
-details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
-details summary{cursor:pointer;font-weight:600}
-details label{margin-top:10px}
-input[type=color]{height:44px;padding:4px}
-.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.srow .btn{padding:6px 12px}
-#wFrame{display:block;margin:10px auto 0;width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#000}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -103,18 +95,6 @@ input[type=color]{height:44px;padding:4px}
     </table></div>
   </section>
 
-  <section id="tab-website" hidden>
-    <div class="bar"><h2>Website</h2>
-      <div class="actions"><button class="btn ghost" id="wSave" type="button">Save draft</button><button class="btn" id="wPub" type="button">Publish</button></div></div>
-    <div class="actions" style="margin-bottom:12px">
-      <button class="btn ghost" id="wModeEdit" type="button">Edit</button><button class="btn ghost" id="wModePrev" type="button">Preview</button></div>
-    <div id="wEdit"><div id="wFields"></div>
-      <details><summary>Version history</summary><div id="wVers"></div></details></div>
-    <div id="wPrev" hidden>
-      <div class="actions"><button class="btn ghost" data-w="390px" type="button">Mobile</button><button class="btn ghost" data-w="100%" type="button">Desktop</button></div>
-      <iframe id="wFrame" title="Website preview"></iframe></div>
-  </section>
-
   <section id="tab-customers" hidden>
     <div class="bar"><h2>Customers</h2><button class="btn ghost" data-dl="customers" type="button">Download CSV</button></div>
     <div class="wrap"><table>
@@ -135,7 +115,6 @@ input[type=color]{height:44px;padding:4px}
   <button data-tab="orders" aria-selected="false">Orders</button>
   <button data-tab="services" aria-selected="false">Services</button>
   <button data-tab="customers" aria-selected="false">Customers</button>
-  <button data-tab="website" aria-selected="false">Website</button>
 </nav>
 
 <script>
@@ -186,7 +165,7 @@ async function loadCustomers() {
   $('#customers').innerHTML = customers.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td>
     <td>${esc(c.role)}</td><td>${c.orders}</td><td>${day(c.created_at)}</td></tr>`).join('');
 }
-const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers, website: loadSite };
+const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers };
 
 async function show(tab) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
@@ -248,66 +227,6 @@ function save(name, text, type) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-/* ---------- website editor ---------- */
-let W = null;
-const getp = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
-const setp = (o, p, v) => { const ks = p.split('.'), l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
-const SEC = { services: 'Services', order: 'Order form', about: 'About us', how: 'How it works', track: 'Track order', contact: 'Contact' };
-const FIELDS = [
-  ['General', [['name', 'Website name'], ['logo', 'Logo image link (https://...)'], ['whatsapp', 'WhatsApp number (e.g. 254712345678)']]],
-  ['Colours', [['theme.accent', 'Button and highlight colour', 'color'], ['theme.bg', 'Background colour', 'color']]],
-  ['Announcement banner', [['banner.text', 'Message'], ['banner.link', 'Link (https://... or #order)']]],
-  ['Homepage', [['hero.title', 'Main heading'], ['hero.text', 'Description', 'textarea'], ['hero.cta1', 'Main button text'], ['hero.cta2', 'Second button text'], ['hero.trust', 'Trust line']]],
-  ['About us', [['about.title', 'Heading'], ['about.text', 'Text', 'textarea']]],
-  ['Contact', [['contact.phone', 'Phone'], ['contact.email', 'Email'], ['contact.address', 'Address']]],
-  ['Social links', [['social.facebook', 'Facebook'], ['social.instagram', 'Instagram'], ['social.x', 'X'], ['social.tiktok', 'TikTok'], ['social.youtube', 'YouTube']]],
-  ['Footer', [['footer.text', 'Footer text']]]
-];
-const sendFrame = () => { const f = $('#wFrame'); if (f.contentWindow && W) f.contentWindow.postMessage({ siteDraft: W }, location.origin); };
-function renderSite() {
-  const field = ([k, l, ty]) => ty === 'textarea'
-    ? `<label>${l}<textarea data-k="${k}" rows="3">${esc(getp(W, k))}</textarea></label>`
-    : `<label>${l}<input data-k="${k}" type="${ty || 'text'}" value="${esc(getp(W, k))}"></label>`;
-  $('#wFields').innerHTML = FIELDS.map(([t, fs]) => `<details><summary>${t}</summary>${fs.map(field).join('')}</details>`).join('')
-    + `<details open><summary>Sections: order and visibility</summary>${W.sections.map((s, i) => `<div class="srow">
-      <label class="check" style="margin:0"><input type="checkbox" data-vis="${i}"${s.visible ? ' checked' : ''}> ${SEC[s.id]}</label>
-      <span><button class="btn ghost" data-mv="${i}:-1" type="button" aria-label="Move up">↑</button> <button class="btn ghost" data-mv="${i}:1" type="button" aria-label="Move down">↓</button></span></div>`).join('')}</details>`;
-  sendFrame();
-}
-function renderVers(list) {
-  $('#wVers').innerHTML = list.length ? list.map(v => `<div class="srow"><span>#${v.id} · ${esc(String(v.created_at).slice(0, 16))} · ${esc(v.note)}</span>
-    <button class="btn ghost" data-rest="${v.id}" type="button">Restore to draft</button></div>`).join('') : '<p class="msg">No published versions yet.</p>';
-}
-async function loadSite() { const d = await api('/api/admin/site-get'); W = d.draft; renderSite(); renderVers(d.versions); }
-async function saveDraft() { W = (await api('/api/admin/site-save', { draft: W })).draft; }
-
-$('#wFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) { setp(W, k, e.target.value); sendFrame(); } });
-$('#wFields').addEventListener('change', e => { const i = e.target.dataset.vis; if (i !== undefined) { W.sections[i].visible = e.target.checked; sendFrame(); } });
-$('#wFields').addEventListener('click', e => {
-  const b = e.target.closest('[data-mv]'); if (!b) return;
-  const [i, d] = b.dataset.mv.split(':').map(Number), j = i + d;
-  if (j < 0 || j >= W.sections.length) return;
-  [W.sections[i], W.sections[j]] = [W.sections[j], W.sections[i]]; renderSite();
-});
-$('#wSave').onclick = async () => { try { await saveDraft(); say('Draft saved. Visitors still see the published version.'); } catch (e) { say(e.message, true); } };
-$('#wPub').onclick = async () => {
-  if (!confirm('Publish these changes to the live website?')) return;
-  try { await saveDraft(); await api('/api/admin/site-publish', {}); say('Published. The live site updates within about 20 seconds.'); loadSite(); }
-  catch (e) { say(e.message, true); }
-};
-$('#wVers').addEventListener('click', async e => {
-  const b = e.target.closest('[data-rest]'); if (!b) return;
-  try { W = (await api('/api/admin/site-restore', { id: Number(b.dataset.rest) })).draft; renderSite(); say('Version restored to your draft. Review it, then Publish.'); }
-  catch (err) { say(err.message, true); }
-});
-$('#wModeEdit').onclick = () => { $('#wEdit').hidden = false; $('#wPrev').hidden = true; };
-$('#wModePrev').onclick = () => {
-  $('#wEdit').hidden = true; $('#wPrev').hidden = false;
-  if (!$('#wFrame').src) $('#wFrame').src = '/?preview=1'; else sendFrame();
-};
-$('#wPrev').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) $('#wFrame').style.width = b.dataset.w; });
-$('#wFrame').addEventListener('load', sendFrame);
-
 const today = () => new Date().toISOString().slice(0, 10);
 
 document.addEventListener('click', async e => {

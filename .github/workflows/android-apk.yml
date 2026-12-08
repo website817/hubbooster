@@ -30,6 +30,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Generate Hubbooster app icon and splash screen
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0B1220' --splashBackgroundColor '#0B1220'
+
       - name: Sync Android project
         run: npx cap sync android
 

@@ -61,7 +61,7 @@ jobs:
 
         run: |
 
-          wrangler d1 execute hubbooster-db --remote --command "INSERT OR REPLACE INTO pay_config (key, value) VALUES ('rate:TZ','21.05'),('rate:RW','11.37'),('rate:ZM','0.163');"
+          wrangler d1 execute hubbooster-db --remote --command "INSERT OR REPLACE INTO pay_config (key, value) VALUES ('rate:TZ','21.05'),('rate:RW','11.37'),('rate:ZM','0.163'),('rate:ZW','0.007684');"
 
         env:
 

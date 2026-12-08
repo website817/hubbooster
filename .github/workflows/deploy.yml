@@ -21,6 +21,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Upload PesaPal secrets to Cloudflare
+        run: |
+          printf '%s' "$PESAPAL_ENV" | wrangler secret put PESAPAL_ENV --name hubbooster
+          printf '%s' "$PESAPAL_KE_KEY" | wrangler secret put PESAPAL_KE_KEY --name hubbooster
+          printf '%s' "$PESAPAL_KE_SECRET" | wrangler secret put PESAPAL_KE_SECRET --name hubbooster
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PESAPAL_ENV: ${{ secrets.PESAPAL_ENV }}
+          PESAPAL_KE_KEY: ${{ secrets.PESAPAL_KE_KEY }}
+          PESAPAL_KE_SECRET: ${{ secrets.PESAPAL_KE_SECRET }}
+
       - name: Deploy Hubbooster
         run: wrangler deploy
         env:

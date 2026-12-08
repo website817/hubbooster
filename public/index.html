@@ -142,6 +142,96 @@ footer{background:#080d1b;border-color:var(--line)}
 .badge-right{right:calc(50% - 245px);top:55%}
 @media(max-width:600px){.hero-visual{min-height:340px;margin-top:20px}.phone-mockup{transform:scale(.88) rotate(-4deg)}.floating-icon{width:43px;height:43px;border-radius:14px;font-size:19px}.icon-instagram{left:calc(50% - 140px)}.icon-tiktok{right:calc(50% - 145px)}.icon-youtube{left:calc(50% - 150px)}.icon-facebook{right:calc(50% - 140px)}.visual-badge{font-size:10px;padding:8px}.badge-left{left:0;top:48%}.badge-right{right:0;top:57%}}
 
+
+/* HUBBOOSTER PREMIUM HOMEPAGE */
+:root{--hb-blue:#5685ff;--hb-purple:#9365ff;--hb-cyan:#43d9ed}
+html{scroll-behavior:smooth}
+body{background:#080d20;color:#f7f8ff}
+.page{overflow:hidden}
+.wrap{max-width:1180px}
+header{background:rgba(8,13,32,.88);border-bottom:1px solid rgba(255,255,255,.09)}
+.brand{font-family:inherit;font-size:23px;letter-spacing:-1px;font-weight:850}
+.brand:before{content:"✦";display:inline-grid;place-items:center;width:30px;height:30px;margin-right:9px;border-radius:10px;background:linear-gradient(135deg,#5685ff,#9c5cff);color:white}
+header nav a{transition:color .2s}
+header nav a:hover{color:#fff}
+.btn{background:linear-gradient(110deg,#5685ff,#895eff);color:#fff;box-shadow:0 8px 28px rgba(86,133,255,.28);border-radius:12px}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.17);color:#fff}
+.hero{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;text-align:left;padding:100px 18px 88px;min-height:570px}
+.hero h1{font-size:clamp(42px,5.3vw,68px);line-height:1.06;letter-spacing:-2.8px;max-width:650px;margin:0 0 22px}
+.hero h1 strong,.hero h1 .accent{background:linear-gradient(90deg,#68a0ff,#b18aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 0 25px;max-width:520px;color:#aeb9d5;font-size:17px;line-height:1.8}
+.hero .cta{display:flex;gap:13px;flex-wrap:wrap}
+.hero .trust{font-size:13px;margin-top:20px;color:#8794b4}
+.hero-visual{position:relative;min-height:390px;display:grid;place-items:center;isolation:isolate}
+.campaign-panel{position:relative;z-index:2;width:min(100%,480px);box-sizing:border-box;padding:27px;border:1px solid rgba(150,170,255,.24);border-radius:25px;background:linear-gradient(145deg,rgba(25,39,78,.97),rgba(15,22,49,.98));box-shadow:0 30px 90px rgba(0,0,0,.38),0 0 70px rgba(86,104,255,.16)}
+.campaign-top{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:2px;font-weight:800;color:#dce5ff}
+.live-dot,.campaign-bottom i{width:8px;height:8px;border-radius:50%;background:#53e5bb;box-shadow:0 0 12px #53e5bb}
+.panel-label{margin-left:auto;color:#8292bb;font-size:9px}
+.campaign-title{font-size:29px;line-height:1.2;font-weight:700;margin-top:32px;letter-spacing:-1px}
+.campaign-title strong{color:#8e9fff}
+.campaign-caption{font-size:13px!important;margin:10px 0 23px!important;color:#9daaca!important}
+.platform-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.platform-card{padding:16px 13px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.045);display:grid;gap:5px}
+.platform-symbol{font-size:24px;font-weight:800;color:#a5b5ff}
+.platform-card b{font-size:13px;color:#f2f5ff}
+.platform-card small{font-size:10px;color:#94a2c2}
+.instagram .platform-symbol{color:#ff8bc4}.tiktok .platform-symbol{color:#64e6ed}.youtube .platform-symbol{color:#ff777e}.facebook .platform-symbol{color:#79aaff}
+.campaign-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:#a9b7d7}
+.campaign-bottom span:first-child{display:flex;align-items:center;gap:8px}
+.hero-orbit{position:absolute;z-index:-1;border:1px solid rgba(119,130,255,.16);border-radius:50%;width:390px;height:390px}
+.orbit-two{width:470px;height:470px;border-color:rgba(75,200,255,.09)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px 26px}
+main>*{width:100%;min-width:0}
+main>.wrap:first-child{grid-column:1/-1}
+main>.hero{grid-column:1/-1}
+main>#services{grid-column:1;grid-row:3}
+main>#order{grid-column:2;grid-row:3}
+main>#how,main>#track{grid-column:1/-1}
+main section{box-sizing:border-box}
+section{padding:38px 0}
+section h2{font-size:clamp(27px,3vw,36px);letter-spacing:-1px;margin-bottom:10px}
+.lead{color:#aab6d1;line-height:1.7}
+.card,.service-card,.svc,.platform-card{backdrop-filter:blur(12px)}
+.card{background:linear-gradient(145deg,rgba(25,36,68,.9),rgba(15,23,46,.95));border:1px solid rgba(160,177,255,.16);border-radius:19px;box-shadow:0 18px 45px rgba(0,0,0,.18)}
+input,select,textarea{background:#0c1530!important;color:#f6f8ff!important;border:1px solid rgba(160,177,255,.22)!important;border-radius:10px!important}
+input::placeholder,textarea::placeholder{color:#7785a7}
+.service-tools{margin:22px 0}
+.service-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.service-filters button{border:1px solid rgba(160,177,255,.2);border-radius:30px;background:rgba(255,255,255,.05);color:#dce5ff;padding:8px 14px}
+#svcGrid{gap:14px}
+#svcGrid>*{border:1px solid rgba(160,177,255,.15);border-radius:16px;background:linear-gradient(145deg,rgba(28,40,76,.85),rgba(14,22,47,.95));padding:18px}
+#order .wrap{max-width:none}
+#orderForm{padding:23px}
+#orderForm label,#payBox label{color:#dce5ff}
+#how .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:0;list-style:none}
+#how .steps li{padding:22px;border:1px solid rgba(160,177,255,.15);border-radius:16px;background:rgba(255,255,255,.035)}
+#how .steps b{display:block;color:#f5f7ff;margin-bottom:8px}
+#how .steps span{color:#9eaccb;line-height:1.6}
+#track .card{max-width:760px;padding:23px}
+footer{border-top:1px solid rgba(255,255,255,.1);background:#080d20;color:#8f9dbb}
+.wa{background:#19bd78!important;box-shadow:0 8px 25px rgba(25,189,120,.25)}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ main{display:flex;flex-direction:column;gap:12px}
+ main>*{width:100%}
+ .hero{grid-template-columns:1fr;gap:28px;text-align:center;padding:70px 18px 55px;min-height:0}
+ .hero h1,.hero p{margin-left:auto;margin-right:auto}
+ .hero .cta{justify-content:center}
+ .hero-visual{min-height:350px}
+ .campaign-panel{max-width:460px}
+ #how .steps{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .hero{padding-top:55px}
+ .hero h1{font-size:41px;letter-spacing:-1.8px}
+ .campaign-panel{padding:20px;border-radius:19px}
+ .campaign-title{font-size:25px;margin-top:25px}
+ .platform-card{padding:13px 10px}
+ .campaign-bottom{font-size:9px}
+ header nav{gap:10px}
+}
+
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
@@ -178,28 +268,20 @@ if ('serviceWorker' in navigator) {
     <div class="cta"><a class="btn" id="cta1" href="#order">Place an order</a><a class="btn ghost" id="cta2" href="#services">See services</a></div>
     <p class="trust" id="hTrust">Real campaigns. No fake accounts, no bots, no guaranteed numbers.</p>
 
-<div class="hero-visual" aria-label="Digital social media services illustration">
-  <div class="hero-glow"></div>
-  <div class="floating-icon icon-instagram">IG</div>
-  <div class="floating-icon icon-tiktok">♪</div>
-  <div class="floating-icon icon-youtube">▶</div>
-  <div class="floating-icon icon-facebook">f</div>
-  <div class="phone-mockup">
-    <div class="phone-camera"></div>
-    <div class="phone-screen">
-      <div class="phone-top"><span>Hubbooster</span><span>● ● ●</span></div>
-      <div class="phone-heading">Grow your digital world</div>
-      <div class="phone-sub">Your social growth starts here.</div>
-      <div class="phone-apps">
-        <span>IG</span><span>♪</span><span>▶</span><span>f</span>
-      </div>
-      <div class="phone-progress"><i></i></div>
-      <div class="phone-label">Your digital services, all in one place</div>
-      <div class="phone-action">Explore services →</div>
+<div class="hero-visual" aria-label="Hubbooster social media campaign dashboard">
+  <div class="campaign-panel">
+    <div class="campaign-top"><span class="live-dot"></span> HUBBOOSTER <span class="panel-label">GROWTH STUDIO</span></div>
+    <div class="campaign-title">Your digital presence,<br><strong>powered up.</strong></div>
+    <p class="campaign-caption">One place for the platforms that matter.</p>
+    <div class="platform-grid">
+      <div class="platform-card instagram"><span class="platform-symbol">◎</span><b>Instagram</b><small>Reach your audience</small></div>
+      <div class="platform-card tiktok"><span class="platform-symbol">♪</span><b>TikTok</b><small>Boost your content</small></div>
+      <div class="platform-card youtube"><span class="platform-symbol">▶</span><b>YouTube</b><small>Grow your channel</small></div>
+      <div class="platform-card facebook"><span class="platform-symbol">f</span><b>Facebook</b><small>Build your page</small></div>
     </div>
+    <div class="campaign-bottom"><span><i></i> Simple ordering</span><span>Secure checkout ↗</span></div>
   </div>
-  <div class="visual-badge badge-left">✦ Secure ordering</div>
-  <div class="visual-badge badge-right">⚡ Easy checkout</div>
+  <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
 </div>
   </div>
 

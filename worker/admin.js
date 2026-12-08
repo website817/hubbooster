@@ -2,10 +2,10 @@
 import { siteAdmin } from './site.js';
 import { contentAdmin, unreadCount } from './content.js';
 import { payAdmin } from './pay.js';
-const POSTS = ['service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete', 'pay-rates-save'];
-const ROUTES = ['stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', 'pay-list', 'pay-rates-get', ...POSTS];
+const POSTS = ['create-free-order', 'service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete', 'pay-rates-save'];
+const ROUTES = ['create-free-order', 'stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', 'pay-list', 'pay-rates-get', ...POSTS];
 const ORDER_STATUS = ['pending', 'processing', 'completed', 'cancelled'];
-const PAY_STATUS = ['unpaid', 'paid', 'refunded'];
+const PAY_STATUS = ['unpaid', 'paid', 'refunded', 'admin_free'];
 
 export async function adminRoutes(request, env, user, path, method, json) {
   const name = path.replace('/api/admin/', '');
@@ -58,6 +58,50 @@ export async function adminRoutes(request, env, user, path, method, json) {
   }
 
   const b = await request.json().catch(() => ({}));
+
+  if (name === 'create-free-order') {
+    const customerId = Number(b.customer_id);
+    const serviceId = Number(b.service_id);
+    const quantity = Number(b.quantity);
+    const link = String(b.link || '').trim().slice(0, 2000);
+
+    if (!Number.isSafeInteger(customerId) || customerId < 1)
+      return json({ error: 'Select a valid customer.' }, 400);
+    if (!Number.isSafeInteger(serviceId) || serviceId < 1)
+      return json({ error: 'Select a valid service.' }, 400);
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 10000000)
+      return json({ error: 'Enter a valid quantity.' }, 400);
+    if (!link)
+      return json({ error: 'Enter the customer link.' }, 400);
+
+    let parsedLink;
+    try { parsedLink = new URL(link); }
+    catch { return json({ error: 'Enter a valid HTTP or HTTPS link.' }, 400); }
+    if (!['http:', 'https:'].includes(parsedLink.protocol))
+      return json({ error: 'Only HTTP and HTTPS links are allowed.' }, 400);
+
+    const customer = await db.prepare(
+      "SELECT id FROM users WHERE id=? AND role='customer'"
+    ).bind(customerId).first();
+    if (!customer) return json({ error: 'Customer not found.' }, 404);
+
+    const service = await db.prepare(
+      'SELECT id, price FROM services WHERE id=? AND active=1'
+    ).bind(serviceId).first();
+    if (!service) return json({ error: 'Active service not found.' }, 404);
+
+    const total = Number((service.price * quantity / 1000).toFixed(2));
+    const result = await db.prepare(
+      "INSERT INTO orders(user_id, service_id, link, quantity, total, status, payment_status) VALUES(?,?,?,?,?,'pending','admin_free')"
+    ).bind(customerId, serviceId, link, quantity, total).run();
+
+    return json({
+      ok: true,
+      order_id: result.meta.last_row_id,
+      total,
+      payment_status: 'admin_free'
+    }, 201);
+  }
 
   if (name === 'order-status') {
     const id = Number(b.id);

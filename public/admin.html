@@ -84,6 +84,19 @@ if ('serviceWorker' in navigator) {
 
   <section id="tab-orders" hidden>
     <div class="bar"><h2>Orders</h2><button class="btn ghost" data-dl="orders" type="button">Download CSV</button></div>
+<form id="freeOrderForm">
+  <h3>Create Free Order (Admin)</h3>
+  <div class="row">
+    <label>Customer<select id="freeCustomer" required></select></label>
+    <label>Service<select id="freeService" required></select></label>
+  </div>
+  <div class="row">
+    <label>Target link<input id="freeLink" type="url" required placeholder="https://..."></label>
+    <label>Quantity<input id="freeQuantity" type="number" min="1" max="10000000" step="1" required></label>
+  </div>
+  <button class="btn" type="submit">Create Free Order</button>
+</form>
+
     <div class="wrap"><table>
       <thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
       <tbody id="orders"></tbody>
@@ -195,7 +208,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const kes = n => 'KES ' + Number(n || 0).toLocaleString();
 const day = s => esc(String(s || '').slice(0, 10));
 const ORDER = ['pending', 'processing', 'completed', 'cancelled'];
-const PAY = ['unpaid', 'paid', 'refunded'];
+const PAY = ['unpaid', 'paid', 'refunded', 'admin_free'];
 let services = [];
 
 async function api(path, body) {
@@ -216,7 +229,23 @@ async function loadStats() {
   ].map(([v, l]) => `<div class="stat"><strong>${esc(v)}</strong><small>${l}</small></div>`).join('');
 }
 async function loadOrders() {
-  const { orders } = await api('/api/admin/all-orders');
+  const [{ orders }, serviceData, customerData] = await Promise.all([
+    api('/api/admin/all-orders'),
+    api('/api/admin/services'),
+    api('/api/admin/customers')
+  ]);
+
+  const activeServices = serviceData.services.filter(s => s.active);
+  const customers = customerData.customers.filter(c => c.role === 'customer');
+
+  $('#freeCustomer').innerHTML =
+    '<option value="">Choose customer</option>' +
+    customers.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.email)})</option>`).join('');
+
+  $('#freeService').innerHTML =
+    '<option value="">Choose service</option>' +
+    activeServices.map(s => `<option value="${s.id}">${esc(s.name)} - KES ${esc(s.price)} per 1,000</option>`).join('');
+
   $('#orders').innerHTML = orders.length ? orders.map(o => `<tr>
     <td>#${o.id}<small>${day(o.created_at)}</small></td>
     <td>${esc(o.customer)}${o.guest ? ' <span class="tag">Guest</span>' : ''}<small>${esc(o.email)}</small>${o.phone ? `<small>${esc(o.phone)}</small>` : ''}</td>
@@ -275,6 +304,28 @@ $('#services').addEventListener('change', async e => {
   const s = services[Number(el.dataset.price)];
   try { await api('/api/admin/service-save', { ...s, price: el.value }); s.price = Number(el.value); say(s.name + ' price updated.'); }
   catch (err) { say(err.message, true); loadServices(); }
+});
+
+$('#freeOrderForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const button = e.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const result = await api('/api/admin/create-free-order', {
+      customer_id: Number($('#freeCustomer').value),
+      service_id: Number($('#freeService').value),
+      link: $('#freeLink').value.trim(),
+      quantity: Number($('#freeQuantity').value)
+    });
+    say(`Free order #${result.order_id} created successfully. It is not counted as paid revenue.`);
+    e.target.reset();
+    await loadOrders();
+    await loadStats();
+  } catch (err) {
+    say(err.message, true);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 $('#svcForm').addEventListener('submit', async e => {

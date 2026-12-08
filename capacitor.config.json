@@ -1,0 +1,9 @@
+{
+  "appId": "com.hezron.hubbooster",
+  "appName": "Hubbooster",
+  "webDir": "public",
+  "server": {
+    "url": "https://hubbooster.kokokioko12.workers.dev",
+    "cleartext": false
+  }
+}

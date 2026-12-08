@@ -117,6 +117,31 @@ footer{background:#080d1b;border-color:var(--line)}
 .filter-btn{background:#15213a;color:#dce5fa;border:1px solid #344563;border-radius:30px;padding:9px 16px;font-weight:700;cursor:pointer}
 .filter-btn.active{background:linear-gradient(110deg,#7657ee,#367cf6);border-color:transparent;color:white}
 
+
+/* HUBBOOSTER DIGITAL HERO */
+.hero-visual{position:relative;min-height:390px;display:flex;align-items:center;justify-content:center;margin:35px auto 10px;isolation:isolate}
+.hero-glow{position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,#7657ee55,#367cf633 48%,transparent 72%);filter:blur(15px);z-index:-1}
+.phone-mockup{width:235px;padding:11px;border:2px solid #6676a5;border-radius:32px;background:linear-gradient(145deg,#25365d,#080d1b);box-shadow:0 25px 75px #0009,0 0 35px #7657ee55;transform:rotate(-5deg)}
+.phone-camera{width:65px;height:9px;border-radius:20px;background:#080d1b;margin:0 auto 10px}
+.phone-screen{min-height:320px;border-radius:22px;padding:17px 13px;background:linear-gradient(160deg,#18264a,#0b1226)}
+.phone-top{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#fff}
+.phone-heading{font-size:23px;font-weight:900;line-height:1.15;margin-top:32px;background:linear-gradient(90deg,#fff,#9e8cff,#67e8f9);background-clip:text;-webkit-background-clip:text;color:transparent}
+.phone-sub,.phone-label{font-size:11px;color:#aebbd7;margin-top:9px;line-height:1.5}
+.phone-apps{display:flex;gap:9px;margin:24px 0}
+.phone-apps span{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#7657ee,#287de9);font-weight:900;color:#fff}
+.phone-progress{height:8px;border-radius:20px;background:#283755;overflow:hidden;margin-top:20px}
+.phone-progress i{display:block;width:75%;height:100%;background:linear-gradient(90deg,#7657ee,#67e8f9);border-radius:20px}
+.phone-action{margin-top:20px;padding:11px;text-align:center;border-radius:10px;background:linear-gradient(100deg,#7657ee,#367cf6);font-size:12px;font-weight:900;color:white}
+.floating-icon{position:absolute;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:24px;font-weight:900;color:white;background:linear-gradient(145deg,#7657ee,#287de9);border:1px solid #ffffff44;box-shadow:0 12px 35px #0008}
+.icon-instagram{top:35px;left:calc(50% - 175px)}
+.icon-tiktok{top:75px;right:calc(50% - 190px);background:#17243c}
+.icon-youtube{bottom:65px;left:calc(50% - 190px);background:#d92e55}
+.icon-facebook{bottom:35px;right:calc(50% - 175px);background:#2468c9}
+.visual-badge{position:absolute;padding:11px 15px;border:1px solid #ffffff25;border-radius:12px;background:#111a2eee;color:#eaf0ff;font-size:12px;font-weight:800;box-shadow:0 10px 30px #0006}
+.badge-left{left:calc(50% - 245px);top:48%}
+.badge-right{right:calc(50% - 245px);top:55%}
+@media(max-width:600px){.hero-visual{min-height:340px;margin-top:20px}.phone-mockup{transform:scale(.88) rotate(-4deg)}.floating-icon{width:43px;height:43px;border-radius:14px;font-size:19px}.icon-instagram{left:calc(50% - 140px)}.icon-tiktok{right:calc(50% - 145px)}.icon-youtube{left:calc(50% - 150px)}.icon-facebook{right:calc(50% - 140px)}.visual-badge{font-size:10px;padding:8px}.badge-left{left:0;top:48%}.badge-right{right:0;top:57%}}
+
 </style>
 
 <link rel="manifest" href="/manifest.webmanifest">
@@ -152,6 +177,30 @@ if ('serviceWorker' in navigator) {
     <p id="hText">Hubbooster promotes your page, channel or business where people actually spend their time. Pick a service, send your link, and follow your order. No account needed.</p>
     <div class="cta"><a class="btn" id="cta1" href="#order">Place an order</a><a class="btn ghost" id="cta2" href="#services">See services</a></div>
     <p class="trust" id="hTrust">Real campaigns. No fake accounts, no bots, no guaranteed numbers.</p>
+
+<div class="hero-visual" aria-label="Digital social media services illustration">
+  <div class="hero-glow"></div>
+  <div class="floating-icon icon-instagram">IG</div>
+  <div class="floating-icon icon-tiktok">♪</div>
+  <div class="floating-icon icon-youtube">▶</div>
+  <div class="floating-icon icon-facebook">f</div>
+  <div class="phone-mockup">
+    <div class="phone-camera"></div>
+    <div class="phone-screen">
+      <div class="phone-top"><span>Hubbooster</span><span>● ● ●</span></div>
+      <div class="phone-heading">Grow your digital world</div>
+      <div class="phone-sub">Your social growth starts here.</div>
+      <div class="phone-apps">
+        <span>IG</span><span>♪</span><span>▶</span><span>f</span>
+      </div>
+      <div class="phone-progress"><i></i></div>
+      <div class="phone-label">Your digital services, all in one place</div>
+      <div class="phone-action">Explore services →</div>
+    </div>
+  </div>
+  <div class="visual-badge badge-left">✦ Secure ordering</div>
+  <div class="visual-badge badge-right">⚡ Easy checkout</div>
+</div>
   </div>
 
   <section id="services"><div class="wrap">

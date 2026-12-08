@@ -140,10 +140,17 @@ if ('serviceWorker' in navigator) {
       <h3 id="doneTitle"></h3>
       <p id="doneText" class="lead"></p>
       <div id="payBox" hidden>
-        <label>Pay from<select id="payCountry"></select></label>
+        <label>Country<select id="payCountry"></select></label>
         <p class="total" id="payAmt"></p>
         <button class="btn" id="payGo" type="button">Pay now</button>
         <p class="msg" id="payMsg" role="status"></p>
+        <div id="payFrameWrap" hidden style="margin-top:18px">
+          <h3>Complete your payment securely</h3>
+          <iframe id="payFrame" title="PesaPal secure checkout"
+            style="width:100%;height:700px;border:0;border-radius:12px;background:white"
+            allow="payment *" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <p><a id="payFallback" target="_blank" rel="noopener" hidden>Open payment page separately</a></p>
+        </div>
       </div>
       <button class="btn ghost" id="again" type="button">Place another order</button>
     </div>
@@ -361,7 +368,11 @@ $('#payGo').addEventListener('click', async () => {
   const btn = $('#payGo'); btn.disabled = true; say($('#payMsg'), '');
   try {
     const r = await api('/api/public/pay-start', { orderId: lastOrder.id, phone: lastOrder.phone, country: $('#payCountry').value });
-    location.href = r.redirect_url;
+    $('#payFrame').src = r.redirect_url;
+    $('#payFrameWrap').hidden = false;
+    $('#payFallback').href = r.redirect_url;
+    $('#payFallback').hidden = false;
+    btn.textContent = 'Payment opened below';
   } catch (err) { say($('#payMsg'), err.message, true); btn.disabled = false; }
 });
 (async function () {

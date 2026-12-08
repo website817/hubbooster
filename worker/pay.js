@@ -134,7 +134,7 @@ export async function publicPay(request, env, path, method, json) {
       const ipn = await getIpn(env, cc, origin);
       const d = await api(env, cc, '/api/Transactions/SubmitOrderRequest', 'POST', {
         id: ref, currency: cur, amount, description: `Order #${orderId} ${o.service}`.slice(0, 90),
-        callback_url: origin + '/', notification_id: ipn,
+        callback_url: origin + '/', redirect_mode: 'PARENT_WINDOW', notification_id: ipn,
         billing_address: { phone_number: phone, country_code: cc, first_name: 'Customer' }
       });
       if (!d.redirect_url || !d.order_tracking_id) throw new Error(JSON.stringify(d.error || d.message || d));

@@ -1,8 +1,9 @@
 // Admin API routes for Hubbooster. Every route requires a logged-in admin.
 import { siteAdmin } from './site.js';
 import { contentAdmin, unreadCount } from './content.js';
-const POSTS = ['service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete'];
-const ROUTES = ['stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', ...POSTS];
+import { payAdmin } from './pay.js';
+const POSTS = ['service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete', 'pay-rates-save'];
+const ROUTES = ['stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', 'pay-list', 'pay-rates-get', ...POSTS];
 const ORDER_STATUS = ['pending', 'processing', 'completed', 'cancelled'];
 const PAY_STATUS = ['unpaid', 'paid', 'refunded'];
 
@@ -18,6 +19,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
 
   if (name.startsWith('site-')) return siteAdmin(name, request, env, json);
   if (name.startsWith('tm-') || name.startsWith('msg-')) return contentAdmin(name, request, env, json);
+  if (name.startsWith('pay-')) return payAdmin(name, request, env, json);
 
   const db = env.DB;
 

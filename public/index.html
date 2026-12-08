@@ -96,6 +96,7 @@ main{display:flex;flex-direction:column}main>*{width:100%}
 </div></header>
 
 <main id="top">
+  <div class="wrap"><p class="card" id="payNote" role="status" hidden style="margin-top:16px"></p></div>
   <div class="wrap hero">
     <h1 id="hTitle">Your next customers are already scrolling.</h1>
     <p id="hText">Hubbooster promotes your page, channel or business where people actually spend their time. Pick a service, send your link, and follow your order. No account needed.</p>
@@ -127,6 +128,12 @@ main{display:flex;flex-direction:column}main>*{width:100%}
     <div class="card done" id="done" hidden style="max-width:560px">
       <h3 id="doneTitle"></h3>
       <p id="doneText" class="lead"></p>
+      <div id="payBox" hidden>
+        <label>Pay from<select id="payCountry"></select></label>
+        <p class="total" id="payAmt"></p>
+        <button class="btn" id="payGo" type="button">Pay now</button>
+        <p class="msg" id="payMsg" role="status"></p>
+      </div>
       <button class="btn ghost" id="again" type="button">Place another order</button>
     </div>
   </div></section>
@@ -181,7 +188,7 @@ main{display:flex;flex-direction:column}main>*{width:100%}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kes = n => 'KES ' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
-let services = [];
+let services = [], payCountries = [], lastOrder = null;
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
@@ -229,6 +236,7 @@ $('#orderForm').addEventListener('submit', async e => {
     $('#doneText').textContent = `Your total is ${kes(r.total)}. We will contact you on ${$('#oPhone').value.trim()} to confirm payment. Keep your order number to track it.`;
     $('#orderForm').hidden = true; $('#done').hidden = false; $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     $('#tId').value = r.order_id; $('#tPhone').value = $('#oPhone').value.trim();
+    lastOrder = { id: r.order_id, total: r.total, phone: $('#oPhone').value.trim() }; showPay();
   } catch (err) { say($('#oMsg'), err.message, true); }
   btn.disabled = false;
 });
@@ -322,6 +330,42 @@ $('#msgForm').addEventListener('submit', async e => {
   } catch (err) { say($('#mMsg'), err.message, true); }
   btn.disabled = false;
 });
+
+/* ---- online payment (Pesapal) ---- */
+const money = (n, cur) => cur + ' ' + Number(n).toLocaleString(undefined, { maximumFractionDigits: cur === 'KES' ? 2 : 0 });
+function payAmount() {
+  const c = payCountries.find(x => x.code === $('#payCountry').value);
+  if (!c || !lastOrder) return;
+  const raw = lastOrder.total * c.rate;
+  $('#payAmt').textContent = 'Pay ' + money(c.currency === 'KES' ? raw : Math.round(raw), c.currency);
+}
+function showPay() {
+  say($('#payMsg'), '');
+  $('#payBox').hidden = !payCountries.length;
+  $('#payCountry').innerHTML = payCountries.map(c => `<option value="${esc(c.code)}">${esc(c.name)} (${esc(c.currency)})</option>`).join('');
+  payAmount();
+}
+$('#payCountry').onchange = payAmount;
+$('#payGo').addEventListener('click', async () => {
+  const btn = $('#payGo'); btn.disabled = true; say($('#payMsg'), '');
+  try {
+    const r = await api('/api/public/pay-start', { orderId: lastOrder.id, phone: lastOrder.phone, country: $('#payCountry').value });
+    location.href = r.redirect_url;
+  } catch (err) { say($('#payMsg'), err.message, true); btn.disabled = false; }
+});
+(async function () {
+  try { payCountries = await api('/api/public/pay-countries'); } catch (e) {}
+  const t = new URLSearchParams(location.search).get('OrderTrackingId');
+  if (!t) return;
+  const n = $('#payNote'); n.hidden = false; n.textContent = 'Checking your payment…';
+  try {
+    const r = await api('/api/public/pay-check', { tracking: t });
+    n.textContent = r.status === 'completed' ? `Payment received for order #${r.order_id}. Thank you!`
+      : r.status === 'failed' ? 'The payment was not completed. You can try again from the order form or contact us.'
+      : 'We are still confirming your payment. Check your order status in a few minutes.';
+  } catch (e) { n.textContent = 'We could not confirm your payment yet. Check your order status shortly.'; }
+  history.replaceState(null, '', '/');
+})();
 
 loadServices();
 loadSite().then(loadTestimonials);

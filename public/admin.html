@@ -103,6 +103,20 @@ input[type=color]{height:44px;padding:4px}
     </table></div>
   </section>
 
+  <section id="tab-payments" hidden>
+    <div class="bar"><h2>Payments</h2><button class="btn ghost" id="payCsv" type="button">Download CSV</button></div>
+    <p class="msg" id="payMode"></p>
+    <form id="rateForm">
+      <p class="msg">Exchange rates: enter how much of each currency equals 1 KES. Customers in a country can pay online once its keys are added and a rate is set.</p>
+      <div id="rates" style="display:grid;gap:10px"></div>
+      <button class="btn" type="submit">Save rates</button>
+    </form>
+    <div class="wrap"><table>
+      <thead><tr><th>Payment</th><th>Order</th><th>Amount</th><th>Status</th><th>Method</th></tr></thead>
+      <tbody id="pays"></tbody>
+    </table></div>
+  </section>
+
   <section id="tab-messages" hidden>
     <h2>Inbox</h2>
     <div class="wrap"><table>
@@ -158,6 +172,7 @@ input[type=color]{height:44px;padding:4px}
   <button data-tab="orders" aria-selected="false">Orders</button>
   <button data-tab="services" aria-selected="false">Services</button>
   <button data-tab="customers" aria-selected="false">Customers</button>
+  <button data-tab="payments" aria-selected="false">Payments</button>
   <button data-tab="messages" aria-selected="false">Inbox</button>
   <button data-tab="reviews" aria-selected="false">Reviews</button>
   <button data-tab="website" aria-selected="false">Website</button>
@@ -212,7 +227,7 @@ async function loadCustomers() {
   $('#customers').innerHTML = customers.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td>
     <td>${esc(c.role)}</td><td>${c.orders}</td><td>${day(c.created_at)}</td></tr>`).join('');
 }
-const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers, messages: loadMsgs, reviews: loadReviews, website: loadSite };
+const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers, payments: loadPay, messages: loadMsgs, reviews: loadReviews, website: loadSite };
 
 async function show(tab) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
@@ -274,6 +289,26 @@ function save(name, text, type) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+/* ---------- payments ---------- */
+let payRows = [];
+async function loadPay() {
+  const [rt, pl] = await Promise.all([api('/api/admin/pay-rates-get'), api('/api/admin/pay-list')]);
+  $('#payMode').textContent = rt.mode === 'live' ? 'Pesapal mode: live. Payments use real money.' : 'Pesapal mode: sandbox. Test payments only.';
+  $('#rates').innerHTML = rt.countries.map(c => `<label>${esc(c.name)} (${c.currency}): ${c.keys ? 'keys added' : 'keys missing'}${c.code === 'KE' ? '' :
+    `<input type="number" min="0" step="any" data-rate="${c.code}" value="${c.rate || ''}" placeholder="1 KES = ? ${c.currency}">`}</label>`).join('');
+  payRows = pl.items;
+  $('#pays').innerHTML = payRows.length ? payRows.map(p => `<tr><td>#${p.id}<small>${day(p.created_at)}</small></td><td>#${p.order_id}</td>
+    <td>${esc(p.currency)} ${Number(p.amount).toLocaleString()}</td><td><span class="tag">${esc(p.status)}</span></td><td>${esc(p.method || '')}</td></tr>`).join('')
+    : '<tr><td colspan="5">No payments yet.</td></tr>';
+}
+$('#rateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const rates = {}; document.querySelectorAll('[data-rate]').forEach(i => { rates[i.dataset.rate] = i.value; });
+  try { await api('/api/admin/pay-rates-save', { rates }); say('Rates saved.'); loadPay(); } catch (err) { say(err.message, true); }
+});
+$('#payCsv').onclick = () => save(`hubbooster-payments-${today()}.csv`,
+  csv(payRows, ['id', 'created_at', 'order_id', 'country', 'currency', 'amount', 'status', 'method', 'merchant_ref']), 'text/csv;charset=utf-8');
+
 /* ---------- inbox and testimonials ---------- */
 let tms = [];
 async function loadMsgs() {

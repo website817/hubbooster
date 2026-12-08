@@ -1,5 +1,7 @@
 // Admin API routes for Hubbooster. Every route requires a logged-in admin.
-const ROUTES = ['stats', 'customers', 'services', 'service-save', 'all-orders', 'order-status'];
+import { siteAdmin } from './site.js';
+const POSTS = ['service-save', 'order-status', 'site-save', 'site-publish', 'site-restore'];
+const ROUTES = ['stats', 'customers', 'services', 'all-orders', 'site-get', ...POSTS];
 const ORDER_STATUS = ['pending', 'processing', 'completed', 'cancelled'];
 const PAY_STATUS = ['unpaid', 'paid', 'refunded'];
 
@@ -10,8 +12,10 @@ export async function adminRoutes(request, env, user, path, method, json) {
   if (!user) return json({ error: 'Please log in first.' }, 401);
   if (user.role !== 'admin') return json({ error: 'Admin access only.' }, 403);
 
-  const isPost = name === 'service-save' || name === 'order-status';
+  const isPost = POSTS.includes(name);
   if (isPost !== (method === 'POST')) return json({ error: 'Method not allowed.' }, 405);
+
+  if (name.startsWith('site-')) return siteAdmin(name, request, env, json);
 
   const db = env.DB;
 

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hubbooster Customer Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
+header{background:#101c35;color:white;padding:22px}
+main{max-width:1100px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+button{background:#1768ed;color:white;border:0;padding:12px;border-radius:8px}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h2>HUBBOOSTER</h2>Customer Dashboard</header>
+<main>
+<section id="login" class="card">
+<h2>Customer Login</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2 id="welcome">Welcome</h2>
+<button onclick="logout()">Logout</button>
+</div>
+<div class="grid">
+<div class="card"><h3>My Orders</h3><h2 id="count">0</h2></div>
+<div class="card"><h3>Account</h3><p>Customer dashboard</p></div>
+</div>
+<div class="card">
+<h2>Available Services</h2>
+<select id="service"></select>
+<input id="link" placeholder="Social media link">
+<input id="quantity" type="number" min="1" placeholder="Quantity">
+<button onclick="placeOrder()">Place Order</button>
+<p id="orderMessage"></p>
+</div>
+<div class="card">
+<h2>My Orders</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>ID</th><th>Service</th><th>Total</th><th>Status</th></tr></thead>
+<tbody id="orders"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+<script>
+async function api(url,options={}){
+const r=await fetch(url,{credentials:'same-origin',...options});
+const d=await r.json();
+if(!r.ok)throw Error(d.error||'Request failed');
+return d;
+}
+async function loginUser(){
+try{
+await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('password').value})});
+await loadDashboard();
+}catch(e){document.getElementById('message').textContent=e.message}
+}
+async function loadDashboard(){
+try{
+const u=await api('/api/me');
+if(!u.user)return;
+document.getElementById('login').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+document.getElementById('welcome').textContent='Welcome, '+u.user.name;
+await loadServices();
+await loadOrders();
+}catch(e){console.log(e.message)}
+}
+async function loadServices(){
+const d=await api('/api/services');
+const list=Array.isArray(d)?d:(d.services||[]);
+const s=document.getElementById('service');
+s.innerHTML='<option value="">Choose service</option>';
+list.forEach(x=>{
+if(Number(x.active)!==0){
+const o=document.createElement('option');
+o.value=x.id;o.textContent=x.name+' - KSh '+x.price;
+s.appendChild(o);
+}
+});
+}
+async function loadOrders(){
+const d=await api('/api/orders');
+const list=Array.isArray(d)?d:(d.orders||[]);
+document.getElementById('count').textContent=list.length;
+document.getElementById('orders').innerHTML='';
+list.forEach(x=>{
+const tr=document.createElement('tr');
+[x.id,x.service_name||x.name||'Service',x.total,x.status].forEach(v=>{
+const td=document.createElement('td');td.textContent=v??'-';tr.appendChild(td);
+});
+document.getElementById('orders').appendChild(tr);
+});
+}
+async function placeOrder(){
+try{
+const service_id=Number(document.getElementById('service').value);
+const quantity=Number(document.getElementById('quantity').value);
+const link=document.getElementById('link').value;
+if(!service_id||quantity<1)throw Error('Select service and quantity');
+await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id,quantity,link})});
+document.getElementById('orderMessage').textContent='Order submitted';
+await loadOrders();
+}catch(e){document.getElementById('orderMessage').textContent=e.message}
+}
+async function logout(){
+await api('/api/logout',{method:'POST'});
+location.reload();
+}
+loadDashboard();
+</script>
+</body>
+</html>

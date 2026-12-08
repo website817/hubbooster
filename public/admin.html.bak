@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | Hubbooster</title>
+<style>
+:root{--bg:#080d1c;--panel:#111a33;--line:#243158;--text:#e8edfb;--muted:#9aa7c7;--accent:#4fe3c2;--danger:#ff7a8a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+header b{font-size:18px;letter-spacing:.02em}
+header span{color:var(--muted);margin-left:8px;font-weight:400}
+header a,header button{color:var(--muted);background:none;border:0;font:inherit;text-decoration:none;cursor:pointer;margin-left:14px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line)}
+nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
+nav button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+h2{margin:4px 0 14px;font-size:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat strong{display:block;font-size:26px;line-height:1.2}
+.stat small{color:var(--muted)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td small{color:var(--muted);display:block;word-break:break-all;max-width:220px}
+select,input,textarea{background:#0b1226;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;width:100%}
+td select{width:auto}
+td input.price{width:120px;padding:7px 8px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px;display:grid;gap:10px}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:grid;gap:4px;color:var(--muted);font-size:13px}
+label.check{display:flex;align-items:center;gap:8px;color:var(--text)}
+label.check input{width:auto}
+.btn{background:var(--accent);color:#06241d;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.actions{display:flex;gap:10px}
+.msg{min-height:22px;margin:8px 0;color:var(--muted)}
+.msg.err{color:var(--danger)}
+.off{opacity:.55}
+.gate{max-width:420px;margin:12vh auto;text-align:center;padding:0 16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><b>Hubbooster</b><span>Admin</span></div>
+  <div><a href="/">View site</a><button id="logout">Log out</button></div>
+</header>
+
+<main id="app" hidden>
+  <p id="msg" class="msg" role="status"></p>
+
+  <section id="tab-overview">
+    <h2>Overview</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="tab-orders" hidden>
+    <h2>Orders</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
+      <tbody id="orders"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-services" hidden>
+    <h2>Services</h2>
+    <form id="svcForm">
+      <input type="hidden" id="sId">
+      <div class="row">
+        <label>Name<input id="sName" required maxlength="120"></label>
+        <label>Platform<input id="sPlatform" required maxlength="60"></label>
+      </div>
+      <div class="row">
+        <label>Price per 1,000 (KES)<input id="sPrice" type="number" min="0" step="any" required></label>
+        <label class="check"><input id="sActive" type="checkbox" checked> Visible to customers</label>
+      </div>
+      <label>Description<textarea id="sDesc" rows="2" maxlength="500"></textarea></label>
+      <div class="actions">
+        <button class="btn" type="submit" id="sSave">Add service</button>
+        <button class="btn ghost" type="button" id="sCancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div class="wrap"><table>
+      <thead><tr><th>Service</th><th>Platform</th><th>Price per 1,000 (KES)</th><th>Status</th><th></th></tr></thead>
+      <tbody id="services"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-customers" hidden>
+    <h2>Customers</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Orders</th><th>Joined</th></tr></thead>
+      <tbody id="customers"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <h2 id="gateTitle">Admin only</h2>
+  <p id="gateText" class="msg"></p>
+  <a class="btn" href="/" style="display:inline-block;text-decoration:none">Go to site</a>
+</div>
+
+<nav id="tabs" hidden>
+  <button data-tab="overview" aria-selected="true">Overview</button>
+  <button data-tab="orders" aria-selected="false">Orders</button>
+  <button data-tab="services" aria-selected="false">Services</button>
+  <button data-tab="customers" aria-selected="false">Customers</button>
+</nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kes = n => 'KES ' + Number(n || 0).toLocaleString();
+const day = s => esc(String(s || '').slice(0, 10));
+const ORDER = ['pending', 'processing', 'completed', 'cancelled'];
+const PAY = ['unpaid', 'paid', 'refunded'];
+let services = [];
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || 'Request failed.'); e.status = r.status; throw e; }
+  return d;
+}
+function say(text, bad) { const m = $('#msg'); m.textContent = text || ''; m.className = 'msg' + (bad ? ' err' : ''); }
+const opts = (list, cur) => list.map(v => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}</option>`).join('');
+
+async function loadStats() {
+  const s = await api('/api/admin/stats');
+  $('#stats').innerHTML = [
+    [s.orders, 'Total orders'], [s.pending, 'Pending orders'],
+    [kes(s.revenue), 'Paid revenue'], [s.users, 'Registered users']
+  ].map(([v, l]) => `<div class="stat"><strong>${esc(v)}</strong><small>${l}</small></div>`).join('');
+}
+async function loadOrders() {
+  const { orders } = await api('/api/admin/all-orders');
+  $('#orders').innerHTML = orders.length ? orders.map(o => `<tr>
+    <td>#${o.id}<small>${day(o.created_at)}</small></td>
+    <td>${esc(o.customer)}${o.guest ? ' <span class="tag">Guest</span>' : ''}<small>${esc(o.email)}</small>${o.phone ? `<small>${esc(o.phone)}</small>` : ''}</td>
+    <td>${esc(o.service)} × ${esc(o.quantity)}<small>${esc(o.link)}</small></td>
+    <td><input class="price" type="number" min="0" step="any" value="${esc(o.total)}" data-id="${o.id}" data-f="total" aria-label="Total for order ${o.id}"></td>
+    <td><select data-id="${o.id}" data-f="status">${opts(ORDER, o.status)}</select></td>
+    <td><select data-id="${o.id}" data-f="payment_status">${opts(PAY, o.payment_status)}</select></td>
+  </tr>`).join('') : '<tr><td colspan="6">No orders yet. New orders appear here.</td></tr>';
+}
+async function loadServices() {
+  services = (await api('/api/admin/services')).services;
+  $('#services').innerHTML = services.map((s, i) => `<tr class="${s.active ? '' : 'off'}">
+    <td>${esc(s.name)}<small>${esc(s.description)}</small></td><td>${esc(s.platform)}</td>
+    <td><input class="price" type="number" min="0" step="any" value="${esc(s.price)}" data-price="${i}" aria-label="Price per 1,000 for ${esc(s.name)}"></td><td>${s.active ? 'Visible' : 'Hidden'}</td>
+    <td><button class="btn ghost" data-edit="${i}">Edit</button></td></tr>`).join('');
+}
+async function loadCustomers() {
+  const { customers } = await api('/api/admin/customers');
+  $('#customers').innerHTML = customers.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td>
+    <td>${esc(c.role)}</td><td>${c.orders}</td><td>${day(c.created_at)}</td></tr>`).join('');
+}
+const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers };
+
+async function show(tab) {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + tab);
+  say('');
+  try { await loaders[tab](); } catch (e) { say(e.message, true); }
+}
+
+function resetForm() {
+  $('#svcForm').reset(); $('#sId').value = ''; $('#sActive').checked = true;
+  $('#sSave').textContent = 'Add service'; $('#sCancel').hidden = true;
+}
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
+
+$('#orders').addEventListener('change', async e => {
+  const el = e.target.closest('[data-f]'); if (!el) return;
+  try { await api('/api/admin/order-status', { id: Number(el.dataset.id), [el.dataset.f]: el.value }); say('Order #' + el.dataset.id + ' updated.'); }
+  catch (err) { say(err.message, true); loadOrders(); }
+});
+
+$('#services').addEventListener('click', e => {
+  const b = e.target.closest('[data-edit]'); if (!b) return;
+  const s = services[Number(b.dataset.edit)];
+  $('#sId').value = s.id; $('#sName').value = s.name; $('#sPlatform').value = s.platform;
+  $('#sPrice').value = s.price; $('#sDesc').value = s.description || ''; $('#sActive').checked = !!s.active;
+  $('#sSave').textContent = 'Save changes'; $('#sCancel').hidden = false;
+  $('#svcForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#sCancel').addEventListener('click', resetForm);
+
+$('#services').addEventListener('change', async e => {
+  const el = e.target.closest('[data-price]'); if (!el) return;
+  const s = services[Number(el.dataset.price)];
+  try { await api('/api/admin/service-save', { ...s, price: el.value }); s.price = Number(el.value); say(s.name + ' price updated.'); }
+  catch (err) { say(err.message, true); loadServices(); }
+});
+
+$('#svcForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const editing = !!$('#sId').value;
+  try {
+    await api('/api/admin/service-save', {
+      id: $('#sId').value || undefined, name: $('#sName').value, platform: $('#sPlatform').value,
+      price: $('#sPrice').value, description: $('#sDesc').value, active: $('#sActive').checked
+    });
+    say(editing ? 'Changes saved.' : 'Service added.'); resetForm(); loadServices();
+  } catch (err) { say(err.message, true); }
+});
+
+$('#logout').addEventListener('click', async () => {
+  try { await fetch('/api/logout', { method: 'POST' }); } catch (e) {}
+  location.href = '/';
+});
+
+(async function init() {
+  try {
+    await loadStats();
+    $('#app').hidden = false; $('#tabs').hidden = false;
+  } catch (e) {
+    $('#gate').hidden = false;
+    $('#gateTitle').textContent = e.status === 401 ? 'Log in to continue' : 'Admin only';
+    $('#gateText').textContent = e.status === 401
+      ? 'Log in on the main site with your admin account, then reopen this page.'
+      : e.status === 403 ? 'This account does not have admin access.' : e.message;
+  }
+})();
+</script>
+</body>
+</html>

@@ -49,7 +49,7 @@ async function handle(request,env) {
  const method=request.method;
 
   if(path.startsWith('/api/admin/')){const r=await adminRoutes(request,env,await currentUser(request,env),path,request.method,json);if(r)return r;}
-  if(path==='/api/guest-order'||path==='/api/track'){const r=await guestRoutes(request,env,path,request.method,json);if(r)return r;}
+  if(path==='/api/guest-order'||path==='/api/track'||path.startsWith('/api/public/')){const r=await guestRoutes(request,env,path,request.method,json);if(r)return r;}
  if(path==='/api/health') return json({status:'ok',app:'Hubbooster API'});
 
  if(path==='/api/register' && method==='POST') {

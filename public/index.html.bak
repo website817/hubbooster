@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hubbooster | Social media promotion that gets seen</title>
+<meta name="description" content="Order real social media promotion in a minute. No account needed. Track your order any time.">
+<meta name="theme-color" content="#0a0720">
+<style>
+:root{--bg:#0a0720;--ink:#f4f0ff;--mute:#b7afd8;--line:rgba(255,255,255,.14);--glass:rgba(255,255,255,.06);--gold:#ffd479;--violet:#8b6bff;--teal:#5ef0d0;--rose:#ff7ad9;--danger:#ff8fa0;--ok:#7ff0b5;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+a{color:inherit}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.34;animation:drift 30s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:var(--violet);left:-22vmax;top:-22vmax}
+.aurora i:nth-child(2){background:var(--teal);right:-28vmax;top:12vh;opacity:.2;animation-duration:38s}
+.aurora i:nth-child(3){background:var(--rose);left:8vw;bottom:-38vmax;opacity:.18;animation-duration:46s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.aurora i{animation:none}html{scroll-behavior:auto}}
+.page{position:relative;z-index:1}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:5;background:rgba(10,7,32,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.brand{font-family:Georgia,serif;font-size:21px;font-weight:700;text-decoration:none;letter-spacing:.01em}
+header nav{display:flex;gap:18px;align-items:center}
+header nav a{text-decoration:none;color:var(--mute);font-size:15px}
+.btn{display:inline-block;border:0;border-radius:99px;padding:13px 24px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;background:linear-gradient(135deg,#ffe29a,#ffc857);color:#2a1a00;box-shadow:0 0 28px rgba(255,212,121,.35)}
+.btn.ghost{background:var(--glass);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.sm{padding:8px 16px;font-size:14px}
+.btn:disabled{opacity:.6}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.hero{padding:13vh 0 11vh;text-align:center}
+.hero h1{font-size:clamp(34px,8vw,64px);max-width:15ch;margin:0 auto 18px}
+.hero p{color:var(--mute);max-width:52ch;margin:0 auto 28px;font-size:18px}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.trust{margin-top:26px;font-size:14px;color:var(--mute)}
+section{padding:54px 0}
+section>.wrap>h2{font-size:clamp(26px,5vw,36px);margin-bottom:8px}
+.lead{color:var(--mute);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.svc{display:flex;flex-direction:column;gap:8px}
+.svc h3{font-size:20px}
+.svc p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.pill{align-self:flex-start;font-size:13px;color:var(--teal);border:1px solid rgba(94,240,208,.4);border-radius:99px;padding:1px 10px}
+.price{font-weight:600}
+form.card{display:grid;gap:14px;max-width:560px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:5px;color:var(--mute);font-size:14px}
+input,select{width:100%;background:rgba(10,7,32,.6);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.total{font-size:20px;font-family:Georgia,serif}
+.msg{min-height:22px;margin:0;font-size:15px}
+.msg.err{color:var(--danger)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done h3{font-size:24px;margin-bottom:8px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:42px 1fr;gap:14px;align-items:start}
+.steps li::before{content:counter(s);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);font-family:Georgia,serif;font-size:19px}
+.steps b{display:block}
+.steps span{color:var(--mute)}
+.res{margin-top:6px}
+.tag{display:inline-block;padding:1px 10px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+.tag.completed,.tag.paid{color:var(--ok);border-color:var(--ok)}
+.tag.cancelled,.tag.refunded{color:var(--danger);border-color:var(--danger)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media (max-width:520px){header nav a.hide-sm{display:none}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="page">
+<header><div class="wrap">
+  <a class="brand" href="#top">Hubbooster</a>
+  <nav>
+    <a class="hide-sm" href="#services">Services</a>
+    <a class="hide-sm" href="#track">Track order</a>
+    <a class="btn sm" href="#order">Order now</a>
+  </nav>
+</div></header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>Your next customers are already scrolling.</h1>
+    <p>Hubbooster promotes your page, channel or business where people actually spend their time. Pick a service, send your link, and follow your order. No account needed.</p>
+    <div class="cta"><a class="btn" href="#order">Place an order</a><a class="btn ghost" href="#services">See services</a></div>
+    <p class="trust">Real campaigns. No fake accounts, no bots, no guaranteed numbers.</p>
+  </div>
+
+  <section id="services"><div class="wrap">
+    <h2>Services</h2>
+    <p class="lead">Prices are in Kenyan shillings, per 1,000 units. Your total is shown before you order.</p>
+    <div class="grid" id="svcGrid"><p class="lead">Loading services…</p></div>
+  </div></section>
+
+  <section id="order"><div class="wrap">
+    <h2>Place your order</h2>
+    <p class="lead">It takes about a minute. We use your phone number to confirm payment and delivery.</p>
+    <form class="card" id="orderForm">
+      <label>Service<select id="oService" required></select></label>
+      <label>Link to promote<input id="oLink" type="url" inputmode="url" placeholder="https://" required></label>
+      <div class="two">
+        <label>Quantity<input id="oQty" type="number" min="1" step="1" inputmode="numeric" required></label>
+        <label>Your total<input id="oTot" value="KES 0" readonly aria-live="polite"></label>
+      </div>
+      <label>Phone number<input id="oPhone" type="tel" autocomplete="tel" placeholder="0712 345 678" required></label>
+      <label class="hp" aria-hidden="true">Website<input id="oWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" id="oGo" type="submit">Place order</button>
+      <p class="msg" id="oMsg" role="status"></p>
+    </form>
+    <div class="card done" id="done" hidden style="max-width:560px">
+      <h3 id="doneTitle"></h3>
+      <p id="doneText" class="lead"></p>
+      <button class="btn ghost" id="again" type="button">Place another order</button>
+    </div>
+  </div></section>
+
+  <section id="how"><div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead">Three steps, and you stay in control.</p>
+    <ol class="steps">
+      <li><div><b>Choose a service</b><span>Pick the platform and the amount you want.</span></div></li>
+      <li><div><b>Send your link and phone number</b><span>We confirm the order and payment with you directly.</span></div></li>
+      <li><div><b>Follow your order</b><span>Use your order number and phone number to check progress any time.</span></div></li>
+    </ol>
+  </div></section>
+
+  <section id="track"><div class="wrap">
+    <h2>Track your order</h2>
+    <p class="lead">Enter your order number and the phone number you ordered with.</p>
+    <form class="card" id="trackForm">
+      <div class="two">
+        <label>Order number<input id="tId" type="number" min="1" inputmode="numeric" required></label>
+        <label>Phone number<input id="tPhone" type="tel" autocomplete="tel" required></label>
+      </div>
+      <button class="btn ghost" type="submit">Check status</button>
+      <p class="msg" id="tMsg" role="status"></p>
+      <div class="res" id="tRes"></div>
+    </form>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Hubbooster. Digital growth starts here.</span>
+  <a href="/dashboard">Customer login</a>
+</div></footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kes = n => 'KES ' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+let services = [];
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.');
+  return d;
+}
+function say(el, text, bad) { el.textContent = text || ''; el.className = 'msg' + (bad ? ' err' : ''); }
+
+/* ---- services ---- */
+function total() {
+  const s = services.find(x => String(x.id) === $('#oService').value);
+  $('#oTot').value = kes(s ? s.price * (Number($('#oQty').value) || 0) / 1000 : 0);
+}
+async function loadServices() {
+  try {
+    const d = await api('/api/services');
+    services = Array.isArray(d) ? d : (d.services || []);
+    $('#svcGrid').innerHTML = services.length ? services.map(s => `<article class="card svc">
+      <span class="pill">${esc(s.platform)}</span><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p>
+      <div class="price">${kes(s.price)} <span class="lead" style="font-weight:400">per 1,000</span></div>
+      <button class="btn ghost sm" data-pick="${esc(s.id)}" type="button">Order this</button></article>`).join('')
+      : '<p class="lead">Services are being updated. Please check back soon.</p>';
+    $('#oService').innerHTML = services.map(s => `<option value="${esc(s.id)}">${esc(s.name)}, ${kes(s.price)} per 1,000</option>`).join('');
+    total();
+  } catch (e) { $('#svcGrid').innerHTML = '<p class="lead">Could not load services. Refresh the page to try again.</p>'; }
+}
+$('#svcGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  $('#oService').value = b.dataset.pick; total();
+  $('#order').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => $('#oLink').focus({ preventScroll: true }), 500);
+});
+$('#oService').onchange = total; $('#oQty').oninput = total;
+
+/* ---- order without an account ---- */
+$('#orderForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#oGo'); btn.disabled = true; say($('#oMsg'), '');
+  try {
+    const r = await api('/api/guest-order', {
+      serviceId: Number($('#oService').value), link: $('#oLink').value.trim(), quantity: Number($('#oQty').value),
+      phone: $('#oPhone').value.trim(), website: $('#oWeb').value
+    });
+    $('#doneTitle').textContent = `Order #${r.order_id} received`;
+    $('#doneText').textContent = `Your total is ${kes(r.total)}. We will contact you on ${$('#oPhone').value.trim()} to confirm payment. Keep your order number to track it.`;
+    $('#orderForm').hidden = true; $('#done').hidden = false; $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#tId').value = r.order_id; $('#tPhone').value = $('#oPhone').value.trim();
+  } catch (err) { say($('#oMsg'), err.message, true); }
+  btn.disabled = false;
+});
+$('#again').onclick = () => { $('#orderForm').reset(); total(); $('#done').hidden = true; $('#orderForm').hidden = false; };
+
+/* ---- tracking ---- */
+$('#trackForm').addEventListener('submit', async e => {
+  e.preventDefault(); say($('#tMsg'), ''); $('#tRes').innerHTML = '';
+  try {
+    const o = await api('/api/track', { id: Number($('#tId').value), phone: $('#tPhone').value.trim() });
+    $('#tRes').innerHTML = `<p><b>Order #${esc(o.id)}</b>: ${esc(o.service)}, quantity ${esc(o.quantity)}, ${kes(o.total)}</p>
+      <p>Status <span class="tag ${esc(o.status)}">${esc(o.status)}</span> Payment <span class="tag ${esc(o.payment_status)}">${esc(o.payment_status)}</span></p>`;
+  } catch (err) { say($('#tMsg'), err.message, true); }
+});
+
+/* ---- starfield ---- */
+(function () {
+  const c = $('#stars'), x = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let S = [], w = 0;
+  function build() {
+    w = innerWidth; c.width = w; c.height = innerHeight;
+    S = Array.from({ length: Math.min(150, Math.floor(w * innerHeight / 8000)) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * .0012 + .0004 }));
+  }
+  function draw(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const s of S) { x.fillStyle = `rgba(255,238,205,${.3 + .7 * Math.abs(Math.sin(s.p + t * s.s))})`; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill(); }
+    if (!still) requestAnimationFrame(draw);
+  }
+  build(); requestAnimationFrame(draw);
+  addEventListener('resize', () => { if (innerWidth !== w) { build(); if (still) draw(0); } });
+})();
+
+loadServices();
+</script>
+</body>
+</html>

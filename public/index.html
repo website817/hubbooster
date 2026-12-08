@@ -28,7 +28,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .brand{font-family:Georgia,serif;font-size:21px;font-weight:700;text-decoration:none;letter-spacing:.01em}
 header nav{display:flex;gap:18px;align-items:center}
 header nav a{text-decoration:none;color:var(--mute);font-size:15px}
-.btn{display:inline-block;border:0;border-radius:99px;padding:13px 24px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;background:linear-gradient(135deg,#ffe29a,#ffc857);color:#2a1a00;box-shadow:0 0 28px rgba(255,212,121,.35)}
+.btn{display:inline-block;border:0;border-radius:99px;padding:13px 24px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;background:var(--gold);color:#2a1a00;box-shadow:0 0 28px rgba(255,212,121,.35)}
 .btn.ghost{background:var(--glass);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
 .btn.sm{padding:8px 16px;font-size:14px}
 .btn:disabled{opacity:.6}
@@ -68,6 +68,12 @@ input,select{width:100%;background:rgba(10,7,32,.6);color:var(--ink);border:1px 
 .tag.cancelled,.tag.refunded{color:var(--danger);border-color:var(--danger)}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+main{display:flex;flex-direction:column}main>*{width:100%}
+.banner{display:block;text-align:center;padding:9px 14px;background:var(--gold);color:#2a1a00;font-weight:600;text-decoration:none;font-size:14px}
+.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;background:#25d366;color:#04200f;font-weight:700;border-radius:99px;padding:12px 18px;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+.brand img{display:block;height:34px;width:auto}
+#fSocial{display:flex;gap:14px;flex-wrap:wrap}
+.about p,.ct p{max-width:60ch;color:var(--mute);white-space:pre-line}
 [hidden]{display:none!important}
 @media (max-width:520px){header nav a.hide-sm{display:none}.two{grid-template-columns:1fr}}
 </style>
@@ -77,8 +83,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div class="page">
+<a id="banner" class="banner" hidden></a>
 <header><div class="wrap">
-  <a class="brand" href="#top">Hubbooster</a>
+  <a class="brand" id="brand" href="#top">Hubbooster</a>
   <nav>
     <a class="hide-sm" href="#services">Services</a>
     <a class="hide-sm" href="#track">Track order</a>
@@ -88,10 +95,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 <main id="top">
   <div class="wrap hero">
-    <h1>Your next customers are already scrolling.</h1>
-    <p>Hubbooster promotes your page, channel or business where people actually spend their time. Pick a service, send your link, and follow your order. No account needed.</p>
-    <div class="cta"><a class="btn" href="#order">Place an order</a><a class="btn ghost" href="#services">See services</a></div>
-    <p class="trust">Real campaigns. No fake accounts, no bots, no guaranteed numbers.</p>
+    <h1 id="hTitle">Your next customers are already scrolling.</h1>
+    <p id="hText">Hubbooster promotes your page, channel or business where people actually spend their time. Pick a service, send your link, and follow your order. No account needed.</p>
+    <div class="cta"><a class="btn" id="cta1" href="#order">Place an order</a><a class="btn ghost" id="cta2" href="#services">See services</a></div>
+    <p class="trust" id="hTrust">Real campaigns. No fake accounts, no bots, no guaranteed numbers.</p>
   </div>
 
   <section id="services"><div class="wrap">
@@ -132,6 +139,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     </ol>
   </div></section>
 
+  <section id="about" class="about" hidden><div class="wrap"><h2 id="aTitle"></h2><p id="aText"></p></div></section>
+
+  <section id="contact" class="ct" hidden><div class="wrap"><h2>Contact us</h2><p id="cInfo"></p></div></section>
+
   <section id="track"><div class="wrap">
     <h2>Track your order</h2>
     <p class="lead">Enter your order number and the phone number you ordered with.</p>
@@ -148,10 +159,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </main>
 
 <footer><div class="wrap">
-  <span>© 2026 Hubbooster. Digital growth starts here.</span>
+  <span id="fText">© 2026 Hubbooster. Digital growth starts here.</span><span id="fSocial"></span>
   <a href="/dashboard">Customer login</a>
 </div></footer>
 </div>
+<a id="wa" class="wa" hidden target="_blank" rel="noopener">WhatsApp us</a>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -238,33 +250,48 @@ $('#trackForm').addEventListener('submit', async e => {
   addEventListener('resize', () => { if (innerWidth !== w) { build(); if (still) draw(0); } });
 })();
 
-loadServices();
-</script>
-
-<!-- HUBBOOSTER WHATSAPP SUPPORT -->
-<style>
-#hb-whatsapp{
- position:fixed;right:20px;bottom:20px;z-index:99999;
- background:#16a34a;color:white;padding:14px 20px;
- border-radius:50px;text-decoration:none;font-weight:bold;
- font-family:Arial,sans-serif;box-shadow:0 4px 15px #0004;
+/* ---- editable site settings (managed from /admin, Website tab) ---- */
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+function applySite(c) {
+  if (!c) return;
+  const root = document.documentElement.style, t = c.theme || {};
+  if (t.bg) root.setProperty('--bg', t.bg);
+  if (t.accent) root.setProperty('--gold', t.accent);
+  const brand = $('#brand'); brand.textContent = '';
+  if (c.logo) { const i = new Image(); i.src = c.logo; i.alt = c.name; brand.append(i); } else brand.textContent = c.name;
+  document.title = c.name + ' | Social media promotion that gets seen';
+  const h = c.hero || {};
+  $('#hTitle').textContent = h.title; $('#hText').textContent = h.text; $('#hTrust').textContent = h.trust || '';
+  $('#cta1').textContent = h.cta1; $('#cta2').textContent = h.cta2;
+  const bn = $('#banner'), b = c.banner || {};
+  bn.hidden = !b.text; bn.textContent = b.text || ''; bn.href = b.link || '#top';
+  (c.sections || []).forEach((s, i) => { const el = $('#' + s.id); if (el) { el.style.order = i + 1; el.hidden = !s.visible; } });
+  const a = c.about || {}; $('#aTitle').textContent = a.title || 'About us'; $('#aText').textContent = a.text || '';
+  if (!a.text) $('#about').hidden = true;
+  const k = c.contact || {}, ci = $('#cInfo'); ci.textContent = '';
+  [['tel:', k.phone], ['mailto:', k.email], ['', k.address]].forEach(([p, v]) => {
+    if (!v) return;
+    const e = document.createElement(p ? 'a' : 'span'); e.textContent = v;
+    if (p) e.href = p + v.replace(/\s/g, '');
+    ci.append(e, document.createElement('br'));
+  });
+  if (!(k.phone || k.email || k.address)) $('#contact').hidden = true;
+  $('#fText').textContent = (c.footer || {}).text || '';
+  const fs = $('#fSocial'); fs.textContent = '';
+  Object.entries(c.social || {}).forEach(([n, u]) => {
+    if (!u) return;
+    const e = document.createElement('a'); e.href = u; e.target = '_blank'; e.rel = 'noopener';
+    e.textContent = n[0].toUpperCase() + n.slice(1); fs.append(e);
+  });
+  const wa = $('#wa'); wa.hidden = !c.whatsapp; wa.href = 'https://wa.me/' + c.whatsapp;
 }
-#hb-whatsapp:hover{background:#15803d}
-</style>
-<a id="hb-whatsapp"
- href="https://wa.me/254702641104?text=Hello%20Hubbooster%20Support%2C%20I%20need%20assistance."
- target="_blank" rel="noopener noreferrer">
- WhatsApp Support
-</a>
-<!-- END HUBBOOSTER WHATSAPP SUPPORT -->
+async function loadSite() {
+  try { applySite(PREVIEW ? (await api('/api/admin/site-get')).draft : await api('/api/public/site')); } catch (e) {}
+}
+if (PREVIEW) addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.siteDraft) applySite(e.data.siteDraft); });
 
-
-<!-- Hubbooster WhatsApp Support -->
-<a href="https://wa.me/254702641104?text=Hello%20Hubbooster%20Support"
-target="_blank" rel="noopener noreferrer"
-aria-label="Chat with Hubbooster support"
-style="position:fixed;right:18px;bottom:20px;z-index:99999;background:#16a34a;color:white;padding:14px 19px;border-radius:40px;text-decoration:none;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 4px 15px #0004">
-WhatsApp Support
-</a>
+loadServices();
+loadSite();
+</script>
 </body>
 </html>

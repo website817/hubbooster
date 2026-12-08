@@ -18,6 +18,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);
 nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
 nav button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
 h2{margin:4px 0 14px;font-size:20px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.bar h2{margin:0}.bar .btn{padding:8px 14px;font-size:14px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .stat strong{display:block;font-size:26px;line-height:1.2}
@@ -45,6 +46,14 @@ label.check input{width:auto}
 .msg.err{color:var(--danger)}
 .off{opacity:.55}
 .gate{max-width:420px;margin:12vh auto;text-align:center;padding:0 16px}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:600}
+details label{margin-top:10px}
+input[type=color]{height:44px;padding:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow .btn{padding:6px 12px}
+#wFrame{display:block;margin:10px auto 0;width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#000}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -58,12 +67,12 @@ label.check input{width:auto}
   <p id="msg" class="msg" role="status"></p>
 
   <section id="tab-overview">
-    <h2>Overview</h2>
+    <div class="bar"><h2>Overview</h2><button class="btn ghost" data-dl="all" type="button">Download backup</button></div>
     <div class="stats" id="stats"></div>
   </section>
 
   <section id="tab-orders" hidden>
-    <h2>Orders</h2>
+    <div class="bar"><h2>Orders</h2><button class="btn ghost" data-dl="orders" type="button">Download CSV</button></div>
     <div class="wrap"><table>
       <thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
       <tbody id="orders"></tbody>
@@ -71,7 +80,7 @@ label.check input{width:auto}
   </section>
 
   <section id="tab-services" hidden>
-    <h2>Services</h2>
+    <div class="bar"><h2>Services</h2><button class="btn ghost" data-dl="services" type="button">Download CSV</button></div>
     <form id="svcForm">
       <input type="hidden" id="sId">
       <div class="row">
@@ -94,8 +103,20 @@ label.check input{width:auto}
     </table></div>
   </section>
 
+  <section id="tab-website" hidden>
+    <div class="bar"><h2>Website</h2>
+      <div class="actions"><button class="btn ghost" id="wSave" type="button">Save draft</button><button class="btn" id="wPub" type="button">Publish</button></div></div>
+    <div class="actions" style="margin-bottom:12px">
+      <button class="btn ghost" id="wModeEdit" type="button">Edit</button><button class="btn ghost" id="wModePrev" type="button">Preview</button></div>
+    <div id="wEdit"><div id="wFields"></div>
+      <details><summary>Version history</summary><div id="wVers"></div></details></div>
+    <div id="wPrev" hidden>
+      <div class="actions"><button class="btn ghost" data-w="390px" type="button">Mobile</button><button class="btn ghost" data-w="100%" type="button">Desktop</button></div>
+      <iframe id="wFrame" title="Website preview"></iframe></div>
+  </section>
+
   <section id="tab-customers" hidden>
-    <h2>Customers</h2>
+    <div class="bar"><h2>Customers</h2><button class="btn ghost" data-dl="customers" type="button">Download CSV</button></div>
     <div class="wrap"><table>
       <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Orders</th><th>Joined</th></tr></thead>
       <tbody id="customers"></tbody>
@@ -114,6 +135,7 @@ label.check input{width:auto}
   <button data-tab="orders" aria-selected="false">Orders</button>
   <button data-tab="services" aria-selected="false">Services</button>
   <button data-tab="customers" aria-selected="false">Customers</button>
+  <button data-tab="website" aria-selected="false">Website</button>
 </nav>
 
 <script>
@@ -164,7 +186,7 @@ async function loadCustomers() {
   $('#customers').innerHTML = customers.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td>
     <td>${esc(c.role)}</td><td>${c.orders}</td><td>${day(c.created_at)}</td></tr>`).join('');
 }
-const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers };
+const loaders = { overview: loadStats, orders: loadOrders, services: loadServices, customers: loadCustomers, website: loadSite };
 
 async function show(tab) {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
@@ -215,6 +237,100 @@ $('#svcForm').addEventListener('submit', async e => {
   } catch (err) { say(err.message, true); }
 });
 
+
+function csv(rows, cols) {
+  const q = v => { v = String(v ?? ''); if (/^(=|@|[+\-](?![0-9]))/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  return '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\r\n');
+}
+function save(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* ---------- website editor ---------- */
+let W = null;
+const getp = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const setp = (o, p, v) => { const ks = p.split('.'), l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
+const SEC = { services: 'Services', order: 'Order form', about: 'About us', how: 'How it works', track: 'Track order', contact: 'Contact' };
+const FIELDS = [
+  ['General', [['name', 'Website name'], ['logo', 'Logo image link (https://...)'], ['whatsapp', 'WhatsApp number (e.g. 254712345678)']]],
+  ['Colours', [['theme.accent', 'Button and highlight colour', 'color'], ['theme.bg', 'Background colour', 'color']]],
+  ['Announcement banner', [['banner.text', 'Message'], ['banner.link', 'Link (https://... or #order)']]],
+  ['Homepage', [['hero.title', 'Main heading'], ['hero.text', 'Description', 'textarea'], ['hero.cta1', 'Main button text'], ['hero.cta2', 'Second button text'], ['hero.trust', 'Trust line']]],
+  ['About us', [['about.title', 'Heading'], ['about.text', 'Text', 'textarea']]],
+  ['Contact', [['contact.phone', 'Phone'], ['contact.email', 'Email'], ['contact.address', 'Address']]],
+  ['Social links', [['social.facebook', 'Facebook'], ['social.instagram', 'Instagram'], ['social.x', 'X'], ['social.tiktok', 'TikTok'], ['social.youtube', 'YouTube']]],
+  ['Footer', [['footer.text', 'Footer text']]]
+];
+const sendFrame = () => { const f = $('#wFrame'); if (f.contentWindow && W) f.contentWindow.postMessage({ siteDraft: W }, location.origin); };
+function renderSite() {
+  const field = ([k, l, ty]) => ty === 'textarea'
+    ? `<label>${l}<textarea data-k="${k}" rows="3">${esc(getp(W, k))}</textarea></label>`
+    : `<label>${l}<input data-k="${k}" type="${ty || 'text'}" value="${esc(getp(W, k))}"></label>`;
+  $('#wFields').innerHTML = FIELDS.map(([t, fs]) => `<details><summary>${t}</summary>${fs.map(field).join('')}</details>`).join('')
+    + `<details open><summary>Sections: order and visibility</summary>${W.sections.map((s, i) => `<div class="srow">
+      <label class="check" style="margin:0"><input type="checkbox" data-vis="${i}"${s.visible ? ' checked' : ''}> ${SEC[s.id]}</label>
+      <span><button class="btn ghost" data-mv="${i}:-1" type="button" aria-label="Move up">↑</button> <button class="btn ghost" data-mv="${i}:1" type="button" aria-label="Move down">↓</button></span></div>`).join('')}</details>`;
+  sendFrame();
+}
+function renderVers(list) {
+  $('#wVers').innerHTML = list.length ? list.map(v => `<div class="srow"><span>#${v.id} · ${esc(String(v.created_at).slice(0, 16))} · ${esc(v.note)}</span>
+    <button class="btn ghost" data-rest="${v.id}" type="button">Restore to draft</button></div>`).join('') : '<p class="msg">No published versions yet.</p>';
+}
+async function loadSite() { const d = await api('/api/admin/site-get'); W = d.draft; renderSite(); renderVers(d.versions); }
+async function saveDraft() { W = (await api('/api/admin/site-save', { draft: W })).draft; }
+
+$('#wFields').addEventListener('input', e => { const k = e.target.dataset.k; if (k) { setp(W, k, e.target.value); sendFrame(); } });
+$('#wFields').addEventListener('change', e => { const i = e.target.dataset.vis; if (i !== undefined) { W.sections[i].visible = e.target.checked; sendFrame(); } });
+$('#wFields').addEventListener('click', e => {
+  const b = e.target.closest('[data-mv]'); if (!b) return;
+  const [i, d] = b.dataset.mv.split(':').map(Number), j = i + d;
+  if (j < 0 || j >= W.sections.length) return;
+  [W.sections[i], W.sections[j]] = [W.sections[j], W.sections[i]]; renderSite();
+});
+$('#wSave').onclick = async () => { try { await saveDraft(); say('Draft saved. Visitors still see the published version.'); } catch (e) { say(e.message, true); } };
+$('#wPub').onclick = async () => {
+  if (!confirm('Publish these changes to the live website?')) return;
+  try { await saveDraft(); await api('/api/admin/site-publish', {}); say('Published. The live site updates within about 20 seconds.'); loadSite(); }
+  catch (e) { say(e.message, true); }
+};
+$('#wVers').addEventListener('click', async e => {
+  const b = e.target.closest('[data-rest]'); if (!b) return;
+  try { W = (await api('/api/admin/site-restore', { id: Number(b.dataset.rest) })).draft; renderSite(); say('Version restored to your draft. Review it, then Publish.'); }
+  catch (err) { say(err.message, true); }
+});
+$('#wModeEdit').onclick = () => { $('#wEdit').hidden = false; $('#wPrev').hidden = true; };
+$('#wModePrev').onclick = () => {
+  $('#wEdit').hidden = true; $('#wPrev').hidden = false;
+  if (!$('#wFrame').src) $('#wFrame').src = '/?preview=1'; else sendFrame();
+};
+$('#wPrev').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) $('#wFrame').style.width = b.dataset.w; });
+$('#wFrame').addEventListener('load', sendFrame);
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-dl]'); if (!b) return;
+  const csvType = 'text/csv;charset=utf-8';
+  try {
+    if (b.dataset.dl === 'orders') {
+      const { orders } = await api('/api/admin/all-orders');
+      save(`hubbooster-orders-${today()}.csv`, csv(orders, ['id', 'created_at', 'customer', 'email', 'phone', 'service', 'link', 'quantity', 'total', 'status', 'payment_status']), csvType);
+    } else if (b.dataset.dl === 'services') {
+      const { services } = await api('/api/admin/services');
+      save(`hubbooster-services-${today()}.csv`, csv(services, ['id', 'name', 'platform', 'description', 'price', 'active']), csvType);
+    } else if (b.dataset.dl === 'customers') {
+      const { customers } = await api('/api/admin/customers');
+      save(`hubbooster-customers-${today()}.csv`, csv(customers, ['id', 'name', 'email', 'role', 'orders', 'created_at']), csvType);
+    } else {
+      const [stats, o, c, s] = await Promise.all([api('/api/admin/stats'), api('/api/admin/all-orders'), api('/api/admin/customers'), api('/api/admin/services')]);
+      save(`hubbooster-backup-${today()}.json`, JSON.stringify({ exported: new Date().toISOString(), stats, orders: o.orders, customers: c.customers, services: s.services }, null, 2), 'application/json');
+    }
+    say('Download started. Check your Downloads folder.');
+  } catch (err) { say(err.message, true); }
+});
+
 $('#logout').addEventListener('click', async () => {
   try { await fetch('/api/logout', { method: 'POST' }); } catch (e) {}
   location.href = '/';
@@ -233,31 +349,5 @@ $('#logout').addEventListener('click', async () => {
   }
 })();
 </script>
-
-<!-- HUBBOOSTER WHATSAPP SUPPORT -->
-<style>
-#hb-whatsapp{
- position:fixed;right:20px;bottom:20px;z-index:99999;
- background:#16a34a;color:white;padding:14px 20px;
- border-radius:50px;text-decoration:none;font-weight:bold;
- font-family:Arial,sans-serif;box-shadow:0 4px 15px #0004;
-}
-#hb-whatsapp:hover{background:#15803d}
-</style>
-<a id="hb-whatsapp"
- href="https://wa.me/254702641104?text=Hello%20Hubbooster%20Support%2C%20I%20need%20assistance."
- target="_blank" rel="noopener noreferrer">
- WhatsApp Support
-</a>
-<!-- END HUBBOOSTER WHATSAPP SUPPORT -->
-
-
-<!-- Hubbooster WhatsApp Support -->
-<a href="https://wa.me/254702641104?text=Hello%20Hubbooster%20Support"
-target="_blank" rel="noopener noreferrer"
-aria-label="Chat with Hubbooster support"
-style="position:fixed;right:18px;bottom:20px;z-index:99999;background:#16a34a;color:white;padding:14px 19px;border-radius:40px;text-decoration:none;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 4px 15px #0004">
-WhatsApp Support
-</a>
 </body>
 </html>

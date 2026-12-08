@@ -46,6 +46,17 @@ td small{color:var(--muted);display:block}
 .auth{max-width:420px;margin:8vh auto 0}
 [hidden]{display:none!important}
 </style>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(console.error));
+}
+</script>
 </head>
 <body>
 <header><b>Hubbooster</b><a href="/">Back to site</a></header>

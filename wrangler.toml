@@ -11,3 +11,6 @@ migrations_dir = "database/migrations"
 [assets]
 directory = "./public"
 run_worker_first = ["/api/*"]
+
+[ai]
+binding = "AI"

@@ -2,8 +2,9 @@
 import { siteAdmin } from './site.js';
 import { contentAdmin, unreadCount } from './content.js';
 import { payAdmin } from './pay.js';
-const POSTS = ['create-free-order', 'service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete', 'pay-rates-save'];
-const ROUTES = ['create-free-order', 'stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', 'pay-list', 'pay-rates-get', ...POSTS];
+import { adminAiChat } from './ai.js';
+const POSTS = ['ai', 'create-free-order', 'service-save', 'order-status', 'site-save', 'site-publish', 'site-restore', 'tm-save', 'tm-delete', 'msg-update', 'msg-delete', 'pay-rates-save'];
+const ROUTES = ['ai', 'create-free-order', 'stats', 'customers', 'services', 'all-orders', 'site-get', 'tm-list', 'msg-list', 'pay-list', 'pay-rates-get', ...POSTS];
 const ORDER_STATUS = ['pending', 'processing', 'completed', 'cancelled'];
 const PAY_STATUS = ['unpaid', 'paid', 'refunded', 'admin_free'];
 
@@ -14,6 +15,7 @@ export async function adminRoutes(request, env, user, path, method, json) {
   if (!user) return json({ error: 'Please log in first.' }, 401);
   if (user.role !== 'admin') return json({ error: 'Admin access only.' }, 403);
 
+  if (name === 'ai') return adminAiChat(request, env, json);
   const isPost = POSTS.includes(name);
   if (isPost !== (method === 'POST')) return json({ error: 'Method not allowed.' }, 405);
 

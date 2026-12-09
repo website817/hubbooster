@@ -2,10 +2,12 @@
 import { publicSite } from './site.js';
 import { publicTestimonials, submitContact } from './content.js';
 import { publicPay } from './pay.js';
+import { publicAiChat } from './ai.js';
 const GUEST_EMAIL = 'guest@hubbooster.invalid';
 const clean = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export async function guestRoutes(request, env, path, method, json) {
+  if (path === '/api/public/ai-chat') return publicAiChat(request, env, json);
   if (path.startsWith('/api/public/pay-')) return publicPay(request, env, path, method, json);
   if (path === '/api/public/testimonials') return method === 'GET' ? publicTestimonials(env) : json({ error: 'Method not allowed.' }, 405);
   if (path === '/api/public/contact') return method === 'POST' ? submitContact(request, env, json) : json({ error: 'Method not allowed.' }, 405);

@@ -812,6 +812,28 @@ if ('serviceWorker' in navigator) {
 }
 </style>
 
+
+<style id="huppy-cube-inspired-design">
+#svcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:18px;align-items:stretch}
+.hb-service-card{min-width:0;display:flex;flex-direction:column;padding:20px;border:1px solid rgba(148,163,184,.23);border-radius:19px;background:linear-gradient(145deg,#151a31,#090d1d);box-shadow:0 12px 35px rgba(0,0,0,.19);transition:transform .2s,border-color .2s}
+.hb-service-card:hover{transform:translateY(-4px);border-color:#647cff}
+.hb-card-top{display:flex;align-items:center;gap:9px;margin-bottom:17px}
+.hb-platform-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#28345b;color:#fff;font-size:20px;font-weight:900}
+.hb-platform-name{font-size:13px;font-weight:800;color:#c7d2fe}
+.hb-service-id{margin-left:auto;font-size:11px;color:#94a3b8;background:#252d45;padding:5px 8px;border-radius:7px}
+.hb-service-card h3{font-size:17px;line-height:1.4;margin:0 0 9px;color:#fff}
+.hb-description{color:#aab6cc;font-size:13px;line-height:1.6;margin:0 0 15px;flex:1}
+.hb-limits{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+.hb-limits span{background:#202a43;color:#cbd5e1;padding:6px 9px;border-radius:7px;font-size:11px}
+.hb-price{border-top:1px solid rgba(148,163,184,.17);padding-top:14px;display:flex;flex-direction:column;gap:5px;margin-bottom:15px}
+.hb-price small{color:#94a3b8;font-size:11px}
+.hb-price strong{color:#a5f3c5;font-size:21px}
+.hb-price strong span{color:#94a3b8;font-size:11px;font-weight:500}
+.hb-order-button{width:100%;border:0;border-radius:11px;padding:12px 15px;background:linear-gradient(110deg,#536dfe,#8057e8);color:white;font-weight:800;font-size:13px;cursor:pointer}
+.hb-order-button span{float:right;font-size:18px}
+.hb-order-button:hover{filter:brightness(1.13)}
+@media(max-width:480px){#svcGrid{grid-template-columns:1fr;gap:13px}.hb-service-card{padding:17px}}
+</style>
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -987,34 +1009,65 @@ function total() {
 let activePlatform = 'all';
 let serviceQuery = '';
 
-function renderServices() {
-  const platforms = [...new Set(services.map(s => String(s.platform || 'Other').trim()).filter(Boolean))];
 
-  if (!platforms.some(p => p.toLowerCase() === activePlatform.toLowerCase()) && activePlatform !== 'all') {
-    activePlatform = 'all';
-  }
+function renderServices() {
+  const platforms = [...new Set(services.map(s =>
+    String(s.platform || 'Other').trim()
+  ).filter(Boolean))];
 
   $('#serviceFilters').innerHTML =
-    `<button type="button" class="filter-btn ${activePlatform === 'all' ? 'active' : ''}" data-filter="all">All services</button>` +
-    platforms.map(p => `<button type="button" class="filter-btn ${p.toLowerCase() === activePlatform.toLowerCase() ? 'active' : ''}" data-filter="${esc(p)}">${esc(p)}</button>`).join('');
+    '<button type="button" class="filter-btn ' +
+    (activePlatform === 'all' ? 'active' : '') +
+    '" data-filter="all">All services</button>' +
+    platforms.map(p =>
+      '<button type="button" class="filter-btn ' +
+      (p.toLowerCase() === activePlatform.toLowerCase() ? 'active' : '') +
+      '" data-filter="' + esc(p) + '">' + esc(p) + '</button>'
+    ).join('');
 
   const filtered = services.filter(s => {
     const platform = String(s.platform || 'Other').toLowerCase();
-    const searchText = `${s.name || ''} ${s.description || ''} ${s.platform || ''}`.toLowerCase();
+    const searchText = (s.name + ' ' + (s.description || '') + ' ' + s.platform).toLowerCase();
     return (activePlatform === 'all' || platform === activePlatform.toLowerCase())
       && searchText.includes(serviceQuery);
   });
 
+  const icons = {
+    tiktok:'♪', instagram:'◎', facebook:'f', youtube:'▶',
+    twitter:'𝕏', x:'𝕏', telegram:'➤', whatsapp:'◉',
+    snapchat:'👻', linkedin:'in', pinterest:'P',
+    twitch:'▣', spotify:'♫', threads:'@', discord:'◉'
+  };
+
   $('#svcGrid').innerHTML = filtered.length
-    ? filtered.map(s => `<article class="card svc">
-        <span class="pill">${esc(s.platform || 'Other')}</span>
-        <h3>${esc(s.name)}</h3>
-        <p>${esc(s.description)}</p>
-        <div class="price">${kes(s.price)} <span class="lead" style="font-weight:400">per 1,000</span></div>
-        <button class="btn ghost sm" data-pick="${esc(s.id)}" type="button">Order this</button>
-      </article>`).join('')
+    ? filtered.map(s => {
+        const platform = String(s.platform || 'Other');
+        const min = s.min_quantity ?? s.min;
+        const max = s.max_quantity ?? s.max;
+
+        return '<article class="hb-service-card">' +
+          '<div class="hb-card-top">' +
+            '<span class="hb-platform-icon">' +
+              esc(icons[platform.toLowerCase()] || '✦') +
+            '</span>' +
+            '<span class="hb-platform-name">' + esc(platform) + '</span>' +
+            '<span class="hb-service-id">#' + esc(s.id) + '</span>' +
+          '</div>' +
+          '<h3>' + esc(s.name) + '</h3>' +
+          '<p class="hb-description">' + esc(s.description || 'Promotional service') + '</p>' +
+          '<div class="hb-limits">' +
+            (min != null ? '<span>Min ' + Number(min).toLocaleString() + '</span>' : '') +
+            (max != null ? '<span>Max ' + Number(max).toLocaleString() + '</span>' : '') +
+          '</div>' +
+          '<div class="hb-price"><small>Starting from</small>' +
+            '<strong>' + kes(s.price) + ' <span>/ 1,000</span></strong></div>' +
+          '<button class="hb-order-button" data-pick="' + esc(s.id) +
+          '" type="button">Order service <span>→</span></button>' +
+        '</article>';
+      }).join('')
     : '<p class="lead">No matching services found. Try another search or platform.</p>';
 }
+
 
 $('#serviceFilters').addEventListener('click', e => {
   const b = e.target.closest('[data-filter]');
@@ -1038,7 +1091,8 @@ async function loadServices() {
     ).join('');
     total();
   } catch (e) {
-    $('#svcGrid').innerHTML = '<p class="lead">Could not load services. Refresh the page to try again.</p>';
+    console.error('Service loading failed:', e);
+    $('#svcGrid').innerHTML = '<p class="lead">Service error: ' + esc(e.message) + '</p>';
   }
 }
 

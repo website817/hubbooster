@@ -779,6 +779,39 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(console.error));
 }
 </script>
+
+<style id="hubbooster-marketplace-v1">
+/* HUBBOOSTER_MOBILE_MARKETPLACE_V1 */
+.market-hero{padding:28px 22px;margin:18px 0 24px;border-radius:22px;background:linear-gradient(135deg,#171b42,#263b78 65%,#3156a5);color:#fff;box-shadow:0 15px 40px #080d2433}
+.market-hero h2{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:8px 0}
+.market-hero p{color:#e0e7ff;max-width:650px}
+.market-kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#a9c5ff}
+.market-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:18px 0 25px}
+.market-platform{border:1px solid var(--border, #29334e);background:var(--card,#111a30);color:inherit;border-radius:16px;padding:16px 12px;text-align:left;cursor:pointer;min-height:92px;transition:transform .2s,border-color .2s}
+.market-platform:hover,.market-platform:focus-visible{transform:translateY(-3px);border-color:#729bff;outline:none}
+.market-platform strong{display:block;font-size:15px;margin-bottom:6px}
+.market-platform span{font-size:12px;opacity:.75}
+.market-platform .market-icon{font-size:23px;display:block;margin-bottom:8px}
+.market-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.market-heading h3{margin:0}
+#svcGrid .svc{border-radius:17px;transition:transform .2s,box-shadow .2s}
+#svcGrid .svc:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0002}
+#serviceSearch{width:100%;max-width:100%;border-radius:13px}
+#order .card{border-radius:19px}
+.market-bottom-nav{display:none}
+@media(max-width:700px){
+ .market-hero{padding:23px 18px;margin:12px 0 20px}
+ .market-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .market-platform{padding:13px 11px;min-height:88px}
+ body{padding-bottom:76px}
+ .market-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:9999;bottom:0;left:0;right:0;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:#10172af2;backdrop-filter:blur(14px);border-top:1px solid #ffffff20}
+ .market-bottom-nav a{color:#fff;text-decoration:none;text-align:center;font-size:11px;font-weight:700;padding:5px 2px}
+ .market-bottom-nav a span{display:block;font-size:19px;margin-bottom:3px}
+ #svcGrid{grid-template-columns:1fr}
+ #order .two{grid-template-columns:1fr}
+}
+</style>
+
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -821,6 +854,25 @@ if ('serviceWorker' in navigator) {
   </div>
 
   <section id="services"><div class="wrap">
+<!-- HUBBOOSTER_MOBILE_MARKETPLACE_V1 -->
+<div class="market-hero">
+ <span class="market-kicker">HUBBOOSTER MARKETPLACE</span>
+ <h2>Discover services for your social platforms</h2>
+ <p>Explore available services, choose your platform and place your order securely.</p>
+ <a class="btn" href="#services">Explore services</a>
+</div>
+<div class="market-heading">
+ <h3>Choose a platform</h3>
+ <span class="lead">Tap to explore available services</span>
+</div>
+<div class="market-shortcuts" id="marketShortcuts">
+ <p class="lead">Loading available platforms…</p>
+</div>
+<div class="market-heading">
+ <h3>Available services</h3>
+ <a href="#order">Place an order ↓</a>
+</div>
+
     <h2>Services</h2>
     <p class="lead">Prices are in Kenyan shillings, per 1,000 units. Your total is shown before you order.</p>
 
@@ -1148,5 +1200,124 @@ $('#payGo').addEventListener('click', async () => {
 loadServices();
 loadSite().then(loadTestimonials);
 </script>
+
+<style>
+#hb-chat-btn{position:fixed;right:20px;bottom:20px;z-index:9998;border:0;border-radius:50px;padding:15px 21px;background:#635bff;color:white;font-weight:800;box-shadow:0 5px 25px #0003;cursor:pointer}
+#hb-chat-box{position:fixed;right:18px;bottom:85px;width:min(360px,calc(100vw - 36px));height:460px;max-height:70vh;background:white;color:#182033;border-radius:17px;box-shadow:0 8px 35px #0003;z-index:9999;display:none;overflow:hidden;font-family:Arial,sans-serif}
+#hb-chat-box.open{display:flex;flex-direction:column}
+#hb-chat-head{background:#635bff;color:white;padding:15px;font-weight:bold;display:flex;justify-content:space-between}
+#hb-chat-close{background:none;border:0;color:white;font-size:22px;cursor:pointer}
+#hb-chat-log{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:10px}
+.hb-chat-msg{padding:10px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+.hb-chat-msg.user{align-self:flex-end;background:#635bff;color:white}
+.hb-chat-msg.bot{align-self:flex-start;background:#f0f1f7;color:#182033}
+#hb-chat-form{display:flex;gap:7px;padding:10px;border-top:1px solid #eee}
+#hb-chat-input{flex:1;min-width:0;padding:11px;border:1px solid #ddd;border-radius:9px}
+#hb-chat-send{border:0;border-radius:9px;padding:0 15px;background:#635bff;color:white;font-weight:bold}
+</style>
+<button id="hb-chat-btn" type="button">💬 Chat with us</button>
+<section id="hb-chat-box" aria-label="Hubbooster customer support">
+  <div id="hb-chat-head"><span>Hubbooster AI Support</span><button id="hb-chat-close" type="button" aria-label="Close">×</button></div>
+  <div id="hb-chat-log" aria-live="polite"><div class="hb-chat-msg bot">Hello! Ask me about our services, prices, ordering or payments.</div></div>
+  <form id="hb-chat-form">
+    <input id="hb-chat-input" maxlength="1500" placeholder="Type your message..." required>
+    <button id="hb-chat-send" type="submit">Send</button>
+  </form>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('hb-chat-box');
+  const log = document.getElementById('hb-chat-log');
+  const form = document.getElementById('hb-chat-form');
+  const input = document.getElementById('hb-chat-input');
+  const send = document.getElementById('hb-chat-send');
+  let history = [];
+
+  document.getElementById('hb-chat-btn').onclick = () => {
+    box.classList.toggle('open');
+    if (box.classList.contains('open')) input.focus();
+  };
+  document.getElementById('hb-chat-close').onclick = () => box.classList.remove('open');
+
+  function addMessage(text, who) {
+    const el = document.createElement('div');
+    el.className = 'hb-chat-msg ' + who;
+    el.textContent = text;
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message || send.disabled) return;
+    addMessage(message, 'user');
+    input.value = '';
+    send.disabled = true;
+    send.textContent = '...';
+    try {
+      const response = await fetch('/api/public/ai-chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message, messages: history})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Chat is temporarily unavailable.');
+      addMessage(data.reply || 'I could not generate a reply.', 'bot');
+      history.push({role:'user', content:message}, {role:'assistant', content:data.reply || ''});
+      history = history.slice(-6);
+    } catch (error) {
+      addMessage(error.message, 'bot');
+    } finally {
+      send.disabled = false;
+      send.textContent = 'Send';
+      input.focus();
+    }
+  });
+})();
+</script>
+
+
+<script id="hubbooster-marketplace-script">
+(function(){
+ const icons={facebook:"📘",instagram:"📸",tiktok:"🎵",youtube:"▶️",twitter:"𝕏",x:"𝕏",telegram:"✈️",whatsapp:"💬",snapchat:"👻",linkedin:"💼",pinterest:"📌",twitch:"🎮",spotify:"🎧",threads:"🧵",discord:"🎮"};
+ function buildPlatforms(){
+  const box=document.getElementById('marketShortcuts');
+  const filters=document.getElementById('serviceFilters');
+  if(!box||!filters)return;
+  const buttons=[...filters.querySelectorAll('[data-filter]')];
+  const unique=[...new Map(buttons.map(b=>[String(b.dataset.filter).toLowerCase(),b])).values()];
+  if(!unique.length)return;
+  box.innerHTML=unique.map(b=>{
+   const name=(b.textContent||b.dataset.filter||'Other').trim();
+   const key=String(b.dataset.filter).toLowerCase();
+   const icon=Object.keys(icons).find(k=>key.includes(k));
+   return '<button type="button" class="market-platform" data-market-filter="'+key.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><span class="market-icon">'+(icons[icon]||'🌐')+'</span><strong>'+name.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</strong><span>Explore services →</span></button>';
+  }).join('');
+ }
+ document.addEventListener('click',function(e){
+  const card=e.target.closest('[data-market-filter]');
+  if(!card)return;
+  const key=card.dataset.marketFilter;
+  const filter=[...document.querySelectorAll('#serviceFilters [data-filter]')].find(b=>String(b.dataset.filter).toLowerCase()===key);
+  if(filter){filter.click();document.getElementById('svcGrid')?.scrollIntoView({behavior:'smooth',block:'start'});}
+ });
+ const filters=document.getElementById('serviceFilters');
+ if(filters){
+  new MutationObserver(buildPlatforms).observe(filters,{childList:true,subtree:true});
+  buildPlatforms();
+  setTimeout(buildPlatforms,800);
+  setTimeout(buildPlatforms,2000);
+ }
+ if(!document.querySelector('.market-bottom-nav')){
+  const nav=document.createElement('nav');
+  nav.className='market-bottom-nav';
+  nav.setAttribute('aria-label','Mobile navigation');
+  nav.innerHTML='<a href="#top"><span>⌂</span>Home</a><a href="#services"><span>▦</span>Services</a><a href="#order"><span>＋</span>Order</a><a href="#track"><span>⌕</span>Track</a>';
+  document.body.appendChild(nav);
+ }
+})();
+</script>
+
 </body>
 </html>
